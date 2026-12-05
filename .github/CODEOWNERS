@@ -1,0 +1,5 @@
+# Propietarios obligatorios para componentes críticos del pipeline DevSecOps
+/.github/CODEOWNERS @Jdquimbiulco @StevenDev77 @Pa004
+/.github/workflows/ @Jdquimbiulco @StevenDev77 @Pa004
+/tools/vulnminer/   @Jdquimbiulco @StevenDev77 @Pa004
+/scripts/           @Jdquimbiulco @StevenDev77 @Pa004
