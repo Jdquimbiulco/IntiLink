@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulnminer"
+version = "1.0.0"
+description = "Clasificador SEMMA de vulnerabilidades para microservicios"
+requires-python = ">=3.10"
+dependencies = [
+  "Flask>=3.0",
+  "joblib>=1.4",
+  "matplotlib>=3.9",
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "scikit-learn>=1.7.2",
+  "seaborn>=0.13",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+vulnminer = "src.cli:main"
+
+[tool.setuptools]
+packages = [
+  "src",
+  "src.scanner",
+  "src.semma",
+  "src.web",
+  "src.web.templates",
+  "models",
+  "data",
+  "data.processed",
+  "data.reference",
+  "reports",
+  "reports.figures",
+]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"src.web.templates" = ["*.html"]
+"src.web" = ["static/*"]
+"models" = ["*.joblib", "*.json"]
+"data.processed" = ["*.json", "*.csv"]
+"data.reference" = ["*.json"]
+"reports" = ["*.json"]
+"reports.figures" = ["*.png"]
