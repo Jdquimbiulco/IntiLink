@@ -2,5 +2,15 @@
 **/dist/
 **/.env
 **/data/
+!tools/vulnminer/data/
+!tools/vulnminer/data/**
 **/uploads/
-auth-service/keys/private.pem
+**/keys/private.pem
+**/keys/*.key
+reportes/
+.trusted/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
