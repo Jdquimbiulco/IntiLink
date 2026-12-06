@@ -5,8 +5,9 @@
 !tools/vulnminer/data/
 !tools/vulnminer/data/**
 **/uploads/
-**/keys/private.pem
+**/keys/*.pem
 **/keys/*.key
+!**/keys/.gitkeep
 reportes/
 .trusted/
 __pycache__/
