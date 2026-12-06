@@ -63,6 +63,21 @@ Dado que el repositorio aún no cuenta con suites automatizadas de pruebas, `bui
 - **`test` (`vars.ENABLE_QA_TESTS == 'true'`):** pruebas funcionales, de contrato API (Newman sobre `postman/IntiLink.postman_collection.json`) y de autenticación/RBAC.
 - **`main` (`vars.ENABLE_RELEASE_ARTIFACT_CHECK == 'true'`):** comprobación cruzada vía API de GitHub Actions de la existencia del artefacto `vulnminer-report` emitido para el mismo SHA.
 
+### Ejecución en CI y en un clon limpio
+
+En un clon limpio o en un runner efímero de GitHub Actions **no existen archivos `.env` ni claves criptográficas versionadas** (`**/keys/*.pem` y `**/keys/*.key` están excluidos del repositorio):
+
+1. **Creación de `.env` desde las plantillas:** `docker-compose.yml` exige la presencia de `auth-service/.env` y `stego-service/.env` mediante `env_file`, por lo que antes de invocar `docker compose config` o `docker compose up` deben copiarse desde `.env.example`.
+2. **Generación de `SERVICE_TOKEN` efímero en CI:** sustituir el marcador de ejemplo por un secreto aleatorio generado al vuelo con `openssl rand -hex 32`, aplicando **exactamente el mismo valor en ambos servicios** sin imprimirlo en consola:
+   ```bash
+   cp auth-service/.env.example auth-service/.env
+   cp stego-service/.env.example stego-service/.env
+   TOKEN_CI="$(openssl rand -hex 32)"
+   sed -i "s|^SERVICE_TOKEN=.*|SERVICE_TOKEN=${TOKEN_CI}|" auth-service/.env stego-service/.env
+   unset TOKEN_CI
+   ```
+3. **Generación automática de claves JWT y TLS en contenedor:** ni `private.pem`, ni `public.pem`, ni `tls.key`/`tls.crt` se versionan en Git. Al arrancar `auth-service`, `docker-entrypoint.sh` genera el par RSA 2048 (`RS256`) y el certificado autofirmado dentro del volumen privado `jwt_keys` (`/run/keys`), que `stego-service` monta en modo solo lectura (`:ro`) una vez que `auth-db` y `auth-service` reportan estado `healthy`.
+
 ---
 
 ## 3. Tabla de Códigos de Salida
