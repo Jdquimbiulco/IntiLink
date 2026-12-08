@@ -50,18 +50,37 @@ Los nombres de los jobs (`name:`) coinciden de forma exacta con los identificado
 | --- | --- | :---: | --- | --- |
 | `branch-guard` | `.github/workflows/branch-guard.yml` | **Sí** | `dev`, `test`, `main` | Impone el flujo `feature/* -> dev -> test -> main`. Rechaza cualquier otra combinación de ramas. |
 | `security-scan` | `.github/workflows/security-scan.yml` | **Sí** | `dev`, `test`, `main` | Ejecuta `VulnMiner` desde `.trusted/` con `--diff-base origin/<base>`, `--fail-on Alta` y `--min-confidence 0.60`, sube `vulnminer-report` (30 días) y escribe el resumen sin fragmentos de código. |
-| `build-and-test` | `.github/workflows/build-and-test.yml` | **Sí** | `dev`, `test`, `main` | Consolida el resultado de la matriz `build-service` (`npm ci`, `npm run build`, `npm test --if-present` en `auth-service` y `stego-service`), valida `head_ref == test` en `main` y aloja las etapas condicionales por entorno. |
-| `build-service (auth-service)` | `.github/workflows/build-and-test.yml` | Cubierto por `build-and-test` | `dev`, `test`, `main` | Instalación limpia, compilación TypeScript (`tsc`) y ejecución de pruebas si existen en `auth-service`. |
-| `build-service (stego-service)` | `.github/workflows/build-and-test.yml` | Cubierto por `build-and-test` | `dev`, `test`, `main` | Instalación limpia, compilación TypeScript (`tsc`) y ejecución de pruebas si existen en `stego-service`. |
+| `build-and-test` | `.github/workflows/build-and-test.yml` | **Sí** | `dev`, `test`, `main` | Consolida la matriz `build-service` (`npm ci`, `npm run build`, `npm test`), levanta el stack efímero Docker Compose, ejecuta pruebas de integración (`dev`, `test`, `main`), pruebas funcionales/API/RBAC/Zero-Trust/IDOR/DLP (`test`, `main`) y validación final de liberación (`main`). |
+| `build-service (auth-service)` | `.github/workflows/build-and-test.yml` | Cubierto por `build-and-test` | `dev`, `test`, `main` | Instalación limpia, compilación TypeScript (`tsc`) y pruebas unitarias (`auth.unit.test.js`) en `auth-service`. |
+| `build-service (stego-service)` | `.github/workflows/build-and-test.yml` | Cubierto por `build-and-test` | `dev`, `test`, `main` | Instalación limpia, compilación TypeScript (`tsc`) y pruebas unitarias (`stego.unit.test.js`) en `stego-service`. |
 | `notify-telegram` | `.github/workflows/security-scan.yml` | **No** (`continue-on-error: true`) | `dev`, `test`, `main` (solo si `security-scan` falla) | Envía alerta HTML escapada a Telegram ante rechazo por vulnerabilidades o error del analizador, sin bloquear ni desbloquear el merge. |
 
-### Etapas de prueba omitidas (pendientes de implementación)
+### Matriz de controles automatizados por rama destino (Tabla 2)
 
-Dado que el repositorio aún no cuenta con suites automatizadas de pruebas, `build-and-test` evita pasos simulados y mantiene los siguientes pasos **omitidos (`Skipped`)** hasta que se implementen y habiliten sus variables de repositorio:
+El workflow `build-and-test.yml` junto con `branch-guard.yml` y `security-scan.yml` ejecutan de forma obligatoria los siguientes controles según la rama destino del Pull Request:
 
-- **`dev` (`vars.ENABLE_INTEGRATION_TESTS == 'true'`):** pruebas de integración entre `auth-service`, `stego-service` y PostgreSQL.
-- **`test` (`vars.ENABLE_QA_TESTS == 'true'`):** pruebas funcionales, de contrato API (Newman sobre `postman/IntiLink.postman_collection.json`) y de autenticación/RBAC.
-- **`main` (`vars.ENABLE_RELEASE_ARTIFACT_CHECK == 'true'`):** comprobación cruzada vía API de GitHub Actions de la existencia del artefacto `vulnminer-report` emitido para el mismo SHA.
+| Control obligatorio | `dev` | `test` | `main` | Implementación activa |
+| :--- | :---: | :---: | :---: | :--- |
+| Validación de flujo de ramas | ✓ | ✓ | ✓ | `.github/workflows/branch-guard.yml` (`feature/* -> dev -> test -> main`) |
+| Compilación TypeScript (`tsc`) | ✓ | ✓ | ✓ | `npm ci && npm run build` en `auth-service` y `stego-service` |
+| Modelo SEMMA (`VulnMiner`) | ✓ | ✓ | ✓ | `.github/workflows/security-scan.yml` desde `.trusted/` (`--diff-base`) |
+| Pruebas unitarias | ✓ | ✓ | ✓ | `npm test` (`auth-service/tests/auth.unit.test.js`, `stego-service/tests/stego.unit.test.js`) |
+| Pruebas de integración | ✓ | ✓ | ✓ | `scripts/ci_stack.sh up` + `node --test scripts/test_integration.mjs` |
+| Pruebas funcionales (LSB / Magic Bytes) | — | ✓ | ✓ | `node --test scripts/test_qa_api_auth.mjs` (`T09`, `T10`) |
+| Pruebas de contrato y endpoints API | — | ✓ | ✓ | `node --test scripts/test_qa_api_auth.mjs` (`IntiLink.postman_collection.json`, `T05`, `T06`) |
+| Pruebas de autenticación, RBAC, Zero-Trust, IDOR y DLP | — | ✓ | ✓ | `CI_TEST_DOCKER_CONTROLS=true node --test scripts/test_qa_api_auth.mjs` (`T02`–`T04`, `T07`, `T08`, `T11`, `T12`) |
+| Validación final y manifiesto de versión estable | — | — | ✓ | Paso final en `build-and-test.yml` (`head_ref == test`, higiene de índice Git, integridad de archivos críticos y `$GITHUB_STEP_SUMMARY`) |
+| Generación de reportes y notificación Telegram | ✓ | ✓ | ✓ | Artefacto `vulnminer-report` (`analisis.json` + `analisis.html`) + `scripts/notify_telegram.py` |
+
+### Registro de versión estable tras fusión en `main`
+
+Una vez aprobado y fusionado un Pull Request `test -> main`, se registra la versión estable liberada mediante etiqueta anotada firmada o verificada sobre `main`:
+
+```bash
+git checkout main && git pull origin main
+git tag -a v1.0.0 -m "Release estable v1.0.0 validada por pipeline DevSecOps"
+git push origin v1.0.0
+```
 
 ### Ejecución en CI y en un clon limpio
 
@@ -110,13 +129,7 @@ En un clon limpio o en un runner efímero de GitHub Actions **no existen archivo
 > [!IMPORTANT]
 > En repositorios públicos o con colaboradores externos, GitHub no expone `secrets.*` en Pull Requests provenientes de *forks*; en ese escenario `notify-telegram` detecta las variables vacías, registra un aviso sin fallar y finaliza con código `0`.
 
-### Variables opcionales de repositorio (`Actions -> Variables`)
-
-| Variable | Valor para activar | Uso |
-| --- | :---: | --- |
-| `ENABLE_INTEGRATION_TESTS` | `true` | Activa el paso de pruebas de integración en PRs hacia `dev` una vez exista la suite automatizada. |
-| `ENABLE_QA_TESTS` | `true` | Activa el paso de pruebas funcionales, de API y RBAC en PRs hacia `test`. |
-| `ENABLE_RELEASE_ARTIFACT_CHECK` | `true` | Activa la verificación vía API del artefacto `vulnminer-report` en PRs hacia `main`. |
+Consulta la guía operativa completa de configuración manual en la interfaz de GitHub y ejecución de los escenarios `E01`–`E12` en [`docs/guia_github_ui_y_escenarios_E01_E12.md`](guia_github_ui_y_escenarios_E01_E12.md).
 
 ---
 

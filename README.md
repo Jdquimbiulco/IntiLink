@@ -1,8 +1,8 @@
-# 🛡️ IntiLink — Backend V1 (AUTH + STEGO)
-### Proyecto Integrador del Primer Parcial
+# 🛡️ IntiLink — Microservicios Seguros (AUTH + STEGO) y Pipeline DevSecOps
+### Proyecto Integrador — Primer y Segundo Parcial
 **Universidad de las Fuerzas Armadas ESPE — Innovación para la excelencia**  
 **Departamento de Ciencias de la Computación**  
-**Materia:** Desarrollo Software Seguro  
+**Materia:** Desarrollo de Software Seguro  
 
 ---
 
@@ -692,27 +692,41 @@ El sistema cuenta con una guía completa paso a paso para reproducir los 12 esce
 * [Colección de Solicitudes Thunder Client](postman/thunder-collection_IntiLink.json)
 * [Colección de Solicitudes Postman](postman/IntiLink.postman_collection.json)
 * [Pipeline DevSecOps, VulnMiner y Gobierno de Ramas](docs/devsecops.md)
+* [Guía de Configuración en GitHub UI (Secrets/Rulesets) y Escenarios E01–E12](docs/guia_github_ui_y_escenarios_E01_E12.md)
 * [Registro de Incidente — Exposición Histórica de Secretos](docs/incidente-secretos-historial.md)
 
 ---
 
-## 🛡️ Pipeline DevSecOps (GitHub Actions + VulnMiner)
+## 🛡️ Pipeline DevSecOps (GitHub Actions + Modelo SEMMA `VulnMiner`)
 
-El repositorio integra un pipeline **DevSecOps** sobre Pull Requests con flujo obligatorio de promoción `feature/* -> dev -> test -> main`:
+El repositorio integra un pipeline **DevSecOps** automatizado sobre Pull Requests con flujo obligatorio de promoción `feature/* -> dev -> test -> main`:
 
-* **`branch-guard`** (`.github/workflows/branch-guard.yml`): bloquea cualquier Pull Request que no cumpla la secuencia de ramas permitida.
-* **`security-scan`** (`.github/workflows/security-scan.yml`): ejecuta `VulnMiner` desde la copia confiable de la rama destino (`.trusted/tools/vulnminer/`) evaluando el diff del PR (`--fail-on Alta`, `--min-confidence 0.60`), publica el artefacto `vulnminer-report` y dispara `notify-telegram` (no bloqueante) en caso de rechazo o error.
-* **`build-and-test`** (`.github/workflows/build-and-test.yml`): ejecuta en matriz (`auth-service`, `stego-service`) `npm ci`, `npm run build` y `npm test --if-present` sobre Node.js 20.
+* **`branch-guard`** (`.github/workflows/branch-guard.yml`): bloquea cualquier Pull Request que no cumpla la secuencia de promoción `feature/* -> dev`, `dev -> test` o `test -> main`.
+* **`security-scan`** (`.github/workflows/security-scan.yml`): ejecuta el modelo de minería de datos SEMMA **`VulnMiner`** (`tools/vulnminer/`) desde la copia confiable de la rama destino (`.trusted/tools/vulnminer/`) evaluando por `git diff` los archivos modificados del PR (`--fail-on Alta`, `--min-confidence 0.60`), clasifica hallazgos según **OWASP Top 10:2025** y **OWASP API Security Top 10**, publica el artefacto `vulnminer-report` (`analisis.json` y `analisis.html`) y dispara `notify-telegram` (`scripts/notify_telegram.py`, no bloqueante) ante vulnerabilidades (`código 1`) o fallo del analizador (`código 2`).
+* **`build-and-test`** (`.github/workflows/build-and-test.yml`): ejecuta compilación TypeScript y pruebas automatizadas escalonadas por entorno según la Tabla 2 del proyecto integrador:
+  1. **Pruebas unitarias (`dev`, `test`, `main`):** `npm ci && npm run build && npm test` en matriz sobre Node.js 20 para `auth-service` (`Argon2id`, `RS256`, middlewares JWT y canal interno) y `stego-service` (heurística LSB, validación de Magic Bytes, cuarentena y anti-IDOR).
+  2. **Pruebas de integración (`dev`, `test`, `main`):** levantamiento efímero de `auth-db`, `auth-service` y `stego-service` con `scripts/ci_stack.sh up` y verificación de comunicación entre microservicios y PostgreSQL (`node --test scripts/test_integration.mjs`).
+  3. **Pruebas funcionales, de API y de autenticación/autorización (`test`, `main`):** validación de contrato Postman y ejecución automatizada de los escenarios `T02`–`T12` (`CI_TEST_DOCKER_CONTROLS=true node --test scripts/test_qa_api_auth.mjs`), incluyendo RBAC, Zero-Trust (revocación en caliente con JWT vigente), Fail-Safe Defaults (`auth_unavailable`), anti-IDOR y bitácoras DLP sin secretos.
+  4. **Validación final de liberación (`main`):** verificación de origen `test`, auditoría de ausencia de secretos/claves en el índice de Git, integridad de archivos críticos y publicación del manifiesto de versión estable en `$GITHUB_STEP_SUMMARY`.
 
-### Estado actual de pruebas automatizadas en CI
+### Ejecución local de la batería completa de pruebas automatizadas
 
-Actualmente **no existen suites de pruebas automatizadas** en los microservicios. Por política de calidad (sin pasos simulados que aprueben en falso), las siguientes etapas en `.github/workflows/build-and-test.yml` permanecen **omitidas (`Skipped`)** y marcadas con `TODO` hasta su implementación:
+```bash
+# 1. Pruebas unitarias por microservicio (tras compilar TypeScript)
+(cd auth-service && npm ci && npm run build && npm test)
+(cd stego-service && npm ci && npm run build && npm test)
 
-1. **Pruebas de integración en `dev`** (`vars.ENABLE_INTEGRATION_TESTS == 'true'`): levantamiento efímero con PostgreSQL y validación entre `auth-service` y `stego-service`.
-2. **Pruebas funcionales, de API y de autenticación/RBAC en `test`** (`vars.ENABLE_QA_TESTS == 'true'`): ejecución automatizada con Newman sobre `postman/IntiLink.postman_collection.json`.
-3. **Verificación cruzada del artefacto de seguridad en `main`** (`vars.ENABLE_RELEASE_ARTIFACT_CHECK == 'true'`): comprobación vía API de GitHub Actions de la presencia de `vulnminer-report` para el commit candidato (la validación `head_ref == test` sí se ejecuta de forma activa).
+# 2. Pruebas de integración + funcionales/API/RBAC/Zero-Trust sobre Docker Compose
+bash scripts/ci_stack.sh up
+node --test scripts/test_integration.mjs
+CI_TEST_DOCKER_CONTROLS=true node --test scripts/test_qa_api_auth.mjs
+bash scripts/ci_stack.sh down
 
-Consulta el detalle completo de códigos de salida, secretos y Rulesets en [`docs/devsecops.md`](docs/devsecops.md).
+# 3. Escaneo local con el modelo SEMMA VulnMiner
+python3 tools/vulnminer/vulnminer.py scan . --format both --output reportes
+```
+
+Consulta el detalle de códigos de salida, secretos y Rulesets en [`docs/devsecops.md`](docs/devsecops.md) y el paso a paso manual para GitHub UI y evidencias `E01`–`E12` en [`docs/guia_github_ui_y_escenarios_E01_E12.md`](docs/guia_github_ui_y_escenarios_E01_E12.md).
 
 ### Ejecución en CI y en un clon limpio
 
@@ -756,6 +770,6 @@ docker compose down
 ---
 
 ## 👥 Autores y Calificación
-* **Materia:** Desarrollo Software Seguro
-* **Proyecto Integrador:** Primer Parcial — Backend V1
-* **Universidad de las Fuerzas Armadas ESPE** (Noviembre 2026)
+* **Materia:** Desarrollo de Software Seguro
+* **Proyecto Integrador:** Primer y Segundo Parcial — Microservicios Zero Trust + Pipeline DevSecOps con Minería de Datos (SEMMA)
+* **Universidad de las Fuerzas Armadas ESPE** (Diciembre 2026)
