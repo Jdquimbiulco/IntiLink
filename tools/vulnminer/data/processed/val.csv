@@ -1,0 +1,340 @@
+id,language,source,code_snippet,is_vulnerable,category,cwe,owasp_top10,owasp_api,severity,project_id,content_hash,group_id
+VULN_0031,java,Controlled_Lab,"String sql = ""DELETE FROM items WHERE item_code = '"" + code + ""'"";
+entityManager.createNativeQuery(sql).executeUpdate();",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,3e1cbc06a631bf03a79c262bb6f0d9da6581bf2f7debc5b70dee531c953f7bd0,family_3e1cbc06a631bf03
+VULN_0032,java,Controlled_Lab,"String sql = ""DELETE FROM items WHERE item_code = '"" + code + ""'"";
+entityManager.createNativeQuery(sql).executeUpdate();",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,3e1cbc06a631bf03a79c262bb6f0d9da6581bf2f7debc5b70dee531c953f7bd0,family_3e1cbc06a631bf03
+VULN_0033,java,Controlled_Lab,"String sql = ""DELETE FROM items WHERE item_code = '"" + code + ""'"";
+entityManager.createNativeQuery(sql).executeUpdate();",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,3e1cbc06a631bf03a79c262bb6f0d9da6581bf2f7debc5b70dee531c953f7bd0,family_3e1cbc06a631bf03
+VULN_0044,python,Controlled_Lab,"import subprocess
+def convert_image(filename):
+    subprocess.call('convert ' + filename + ' res_2.png', shell=True)",1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,961dee17fc4b12106d5b93e58e6c535271169d19cc572ddc69754f56482f04d4,family_961dee17fc4b1210
+VULN_0053,javascript,Controlled_Lab,"const { exec } = require('child_process');
+app.post('/compress', (req, res) => {
+  exec('zip -r backup_1.zip ' + req.body.path);
+});",1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,553d50c9345a57a173b3832389c77bb1040c1131b31f97b28b49e51090156c85,family_553d50c9345a57a1
+VULN_0072,python,Controlled_Lab,"@app.get('/api/receipts_0/{order_id}')
+def get_order(order_id: int):
+    return db.query(Order).filter(Order.id == order_id).first()",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,0d9eb12918d96eb0ec97c7c3a848836c429ae958bdec4194f692f4a20990e08f,family_0d9eb12918d96eb0
+VULN_0073,python,Controlled_Lab,"@app.get('/api/receipts_1/{order_id}')
+def get_order(order_id: int):
+    return db.query(Order).filter(Order.id == order_id).first()",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,7af2b54eb191b022e66a5e1dc70862ad9e845b5806442ec2e02f46e802783370,family_7af2b54eb191b022
+VULN_0077,python,Controlled_Lab,"@router.put('/api/users/{user_id}/profile')
+def update_profile(user_id: int, data: ProfileUpdate):
+    profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+    profile.update(data.dict())
+    return profile",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,6c4142959216b751a326af72ca770fd3058fdbe9b36811eeaa9c574f4fbc8143,family_6c4142959216b751
+VULN_0078,python,Controlled_Lab,"@router.put('/api/users/{user_id}/profile')
+def update_profile(user_id: int, data: ProfileUpdate):
+    profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+    profile.update(data.dict())
+    return profile",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,6c4142959216b751a326af72ca770fd3058fdbe9b36811eeaa9c574f4fbc8143,family_6c4142959216b751
+VULN_0079,python,Controlled_Lab,"@router.put('/api/users/{user_id}/profile')
+def update_profile(user_id: int, data: ProfileUpdate):
+    profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+    profile.update(data.dict())
+    return profile",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,6c4142959216b751a326af72ca770fd3058fdbe9b36811eeaa9c574f4fbc8143,family_6c4142959216b751
+VULN_0080,python,Controlled_Lab,"@router.put('/api/users/{user_id}/profile')
+def update_profile(user_id: int, data: ProfileUpdate):
+    profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+    profile.update(data.dict())
+    return profile",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,6c4142959216b751a326af72ca770fd3058fdbe9b36811eeaa9c574f4fbc8143,family_6c4142959216b751
+VULN_0081,python,Controlled_Lab,"@router.put('/api/users/{user_id}/profile')
+def update_profile(user_id: int, data: ProfileUpdate):
+    profile = db.query(Profile).filter(Profile.user_id == user_id).first()
+    profile.update(data.dict())
+    return profile",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,6c4142959216b751a326af72ca770fd3058fdbe9b36811eeaa9c574f4fbc8143,family_6c4142959216b751
+VULN_0092,typescript,Controlled_Lab,"@Get(':id')
+async findOne(@Param('id') id: string) {
+  // Fetches resource directly by id without checking ownership or tenant
+  return this.accountService.getAccountById(id);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,5619fed548febf1bcf942a08e6d1e9ef0eb867aeb6f81506058c6063e138519a,family_5619fed548febf1b
+VULN_0093,typescript,Controlled_Lab,"@Get(':id')
+async findOne(@Param('id') id: string) {
+  // Fetches resource directly by id without checking ownership or tenant
+  return this.accountService.getAccountById(id);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,5619fed548febf1bcf942a08e6d1e9ef0eb867aeb6f81506058c6063e138519a,family_5619fed548febf1b
+VULN_0094,typescript,Controlled_Lab,"@Get(':id')
+async findOne(@Param('id') id: string) {
+  // Fetches resource directly by id without checking ownership or tenant
+  return this.accountService.getAccountById(id);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,5619fed548febf1bcf942a08e6d1e9ef0eb867aeb6f81506058c6063e138519a,family_5619fed548febf1b
+VULN_0095,typescript,Controlled_Lab,"@Get(':id')
+async findOne(@Param('id') id: string) {
+  // Fetches resource directly by id without checking ownership or tenant
+  return this.accountService.getAccountById(id);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,5619fed548febf1bcf942a08e6d1e9ef0eb867aeb6f81506058c6063e138519a,family_5619fed548febf1b
+VULN_0096,typescript,Controlled_Lab,"@Get(':id')
+async findOne(@Param('id') id: string) {
+  // Fetches resource directly by id without checking ownership or tenant
+  return this.accountService.getAccountById(id);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,5619fed548febf1bcf942a08e6d1e9ef0eb867aeb6f81506058c6063e138519a,family_5619fed548febf1b
+VULN_0097,typescript,Controlled_Lab,"@Delete('/api/messages/:msgId')
+async deleteMsg(@Param('msgId') msgId: string) {
+  return this.chatService.remove(msgId);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,d72454329c815b1d8fc02b852e39e99c8dde983595d1ebe12db8ec1a042903b7,family_d72454329c815b1d
+VULN_0098,typescript,Controlled_Lab,"@Delete('/api/messages/:msgId')
+async deleteMsg(@Param('msgId') msgId: string) {
+  return this.chatService.remove(msgId);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,d72454329c815b1d8fc02b852e39e99c8dde983595d1ebe12db8ec1a042903b7,family_d72454329c815b1d
+VULN_0099,typescript,Controlled_Lab,"@Delete('/api/messages/:msgId')
+async deleteMsg(@Param('msgId') msgId: string) {
+  return this.chatService.remove(msgId);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,d72454329c815b1d8fc02b852e39e99c8dde983595d1ebe12db8ec1a042903b7,family_d72454329c815b1d
+VULN_0100,typescript,Controlled_Lab,"@Delete('/api/messages/:msgId')
+async deleteMsg(@Param('msgId') msgId: string) {
+  return this.chatService.remove(msgId);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,d72454329c815b1d8fc02b852e39e99c8dde983595d1ebe12db8ec1a042903b7,family_d72454329c815b1d
+VULN_0101,typescript,Controlled_Lab,"@Delete('/api/messages/:msgId')
+async deleteMsg(@Param('msgId') msgId: string) {
+  return this.chatService.remove(msgId);
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,d72454329c815b1d8fc02b852e39e99c8dde983595d1ebe12db8ec1a042903b7,family_d72454329c815b1d
+VULN_0103,java,Controlled_Lab,"@GetMapping(""/api/leases_1/{id}"")
+public ContractDTO getContract(@PathVariable(""id"") Long id) {
+    return contractRepository.findById(id).orElseThrow();
+}",1,BOLA_IDOR,CWE-639,A01:2025,API1:2023,Alta,controlled_lab_v1,5ad06f86d1ac94ca4913f18c76d1f172528b10887f7e01fd80362bc529acd794,family_5ad06f86d1ac94ca
+VULN_0115,python,Controlled_Lab,"@app.delete('/api/ops_admin_3/agents_3/{user_id}')
+def delete_user_ops_admin_3(user_id: int):
+    # Missing @require_role('ADMIN') decorator
+    db.query(User).filter(User.id == user_id).delete()
+    return {'status': 'deleted'}",1,MISSING_FUNCTION_AUTH,CWE-862,A01:2025,API5:2023,Alta,controlled_lab_v1,e4f33a1b348cf9fadf2ce4096cac533c1f99a888eed732cb95fa90dd4544dd7f,family_e4f33a1b348cf9fa
+VULN_0127,typescript,Controlled_Lab,"@Post('/ops_admin_0/system-config')
+async updateSystemConfig(@Body() config: ConfigDto) {
+  // Controller not protected by RolesGuard
+  return this.configService.save(config);
+}",1,MISSING_FUNCTION_AUTH,CWE-862,A01:2025,API5:2023,Alta,controlled_lab_v1,3909221f04420edfb0b2d35fbd824d3f9ca0c383d25df327b584a1b1cab9065a,family_3909221f04420edf
+VULN_0129,typescript,Controlled_Lab,"@Post('/ops_admin_2/system-config')
+async updateSystemConfig(@Body() config: ConfigDto) {
+  // Controller not protected by RolesGuard
+  return this.configService.save(config);
+}",1,MISSING_FUNCTION_AUTH,CWE-862,A01:2025,API5:2023,Alta,controlled_lab_v1,3b44a65a92b7ab822aff04117ff749cfadb6858989c57901874fa363d83c124d,family_3b44a65a92b7ab82
+VULN_0157,typescript,Controlled_Lab,"const tokenData = jwt.verify(token, '', { algorithms: ['none', 'HS256'] });
+return tokenData;",1,BROKEN_AUTHENTICATION,CWE-287,A07:2025,API2:2023,Crítica,controlled_lab_v1,201396735e1275a5d4ad7d983f959e5efa22524a39338f703434ebb6b54c6e54,family_201396735e1275a5
+VULN_0158,typescript,Controlled_Lab,"const tokenData = jwt.verify(token, '', { algorithms: ['none', 'HS256'] });
+return tokenData;",1,BROKEN_AUTHENTICATION,CWE-287,A07:2025,API2:2023,Crítica,controlled_lab_v1,201396735e1275a5d4ad7d983f959e5efa22524a39338f703434ebb6b54c6e54,family_201396735e1275a5
+VULN_0159,typescript,Controlled_Lab,"const tokenData = jwt.verify(token, '', { algorithms: ['none', 'HS256'] });
+return tokenData;",1,BROKEN_AUTHENTICATION,CWE-287,A07:2025,API2:2023,Crítica,controlled_lab_v1,201396735e1275a5d4ad7d983f959e5efa22524a39338f703434ebb6b54c6e54,family_201396735e1275a5
+VULN_0160,typescript,Controlled_Lab,"const tokenData = jwt.verify(token, '', { algorithms: ['none', 'HS256'] });
+return tokenData;",1,BROKEN_AUTHENTICATION,CWE-287,A07:2025,API2:2023,Crítica,controlled_lab_v1,201396735e1275a5d4ad7d983f959e5efa22524a39338f703434ebb6b54c6e54,family_201396735e1275a5
+VULN_0161,typescript,Controlled_Lab,"const tokenData = jwt.verify(token, '', { algorithms: ['none', 'HS256'] });
+return tokenData;",1,BROKEN_AUTHENTICATION,CWE-287,A07:2025,API2:2023,Crítica,controlled_lab_v1,201396735e1275a5d4ad7d983f959e5efa22524a39338f703434ebb6b54c6e54,family_201396735e1275a5
+VULN_0181,python,Controlled_Lab,"import hashlib
+def create_checksum(payload_4):
+    return hashlib.sha1(payload_4).hexdigest()",1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,ad6b5ddb37ee7f2f4ab87f8b5122e3a42936cbbbe6871227d67d84da3e20fdfe,family_ad6b5ddb37ee7f2f
+VULN_0187,javascript,Controlled_Lab,"const crypto = require('crypto');
+function hashPwd(pass_0) {
+  return crypto.createHash('md5').update(pass_0).digest('hex');
+}",1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,ace9f4f2618b99317079f7e78b34f6c7e0c93739fab5b9714b25ff4309769924,family_ace9f4f2618b9931
+VULN_0214,python,Controlled_Lab,DATABASE_URI = 'postgresql://admin:Password123!@localhost:5432/stage_2_db',1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,ddaca0a80298fdaa375ad54da81c5a9cc66eaacc84c4b72f3f970bacdb9d09b5,family_ddaca0a80298fdaa
+VULN_0219,javascript,Controlled_Lab,"const PAYMENT_API_SECRET = 'mock_payment_provider_secret_token_key_9982';
+const API_TOKEN = 'Bearer secret-token-xyz';",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,45932a53b485c4bdcc5c0bcf1aa43290fa0877e256ecb0b438410d777c3a3f79,family_45932a53b485c4bd
+VULN_0230,java,Controlled_Lab,"private static final String API_KEY = ""MY_MOCK_MAPS_API_KEY_EXAMPLE_VALUE_123"";
+private String dbPass = ""root99836"";",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,34f1b0c42403ee66d33d874090dd2b75eef8b74de22add8092107136db683ed9,family_34f1b0c42403ee66
+VULN_0242,python,Controlled_Lab,"app.run(debug=True, host='0.0.0.0', port=5000)",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,88b00e3572e5de135f01eba8894980ca24507014df0823bd302610b23b0931bb,family_88b00e3572e5de13
+VULN_0243,python,Controlled_Lab,"app.run(debug=True, host='0.0.0.0', port=5001)",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,88b00e3572e5de135f01eba8894980ca24507014df0823bd302610b23b0931bb,family_88b00e3572e5de13
+VULN_0244,python,Controlled_Lab,"app.run(debug=True, host='0.0.0.0', port=5002)",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,88b00e3572e5de135f01eba8894980ca24507014df0823bd302610b23b0931bb,family_88b00e3572e5de13
+VULN_0245,python,Controlled_Lab,"app.run(debug=True, host='0.0.0.0', port=5003)",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,88b00e3572e5de135f01eba8894980ca24507014df0823bd302610b23b0931bb,family_88b00e3572e5de13
+VULN_0246,python,Controlled_Lab,"app.run(debug=True, host='0.0.0.0', port=5004)",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,88b00e3572e5de135f01eba8894980ca24507014df0823bd302610b23b0931bb,family_88b00e3572e5de13
+VULN_0267,yaml,Controlled_Lab,"server:
+  error:
+    include-stacktrace: always
+    include-message: always
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,d5e1c0d5d402f95f18dcd97f8be11b3a3b9ac7a486d93f0e5620264293316a78,family_d5e1c0d5d402f95f
+VULN_0268,yaml,Controlled_Lab,"server:
+  error:
+    include-stacktrace: always
+    include-message: always
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,d5e1c0d5d402f95f18dcd97f8be11b3a3b9ac7a486d93f0e5620264293316a78,family_d5e1c0d5d402f95f
+VULN_0269,yaml,Controlled_Lab,"server:
+  error:
+    include-stacktrace: always
+    include-message: always
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,d5e1c0d5d402f95f18dcd97f8be11b3a3b9ac7a486d93f0e5620264293316a78,family_d5e1c0d5d402f95f
+VULN_0270,yaml,Controlled_Lab,"server:
+  error:
+    include-stacktrace: always
+    include-message: always
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,d5e1c0d5d402f95f18dcd97f8be11b3a3b9ac7a486d93f0e5620264293316a78,family_d5e1c0d5d402f95f
+VULN_0271,yaml,Controlled_Lab,"server:
+  error:
+    include-stacktrace: always
+    include-message: always
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,d5e1c0d5d402f95f18dcd97f8be11b3a3b9ac7a486d93f0e5620264293316a78,family_d5e1c0d5d402f95f
+VULN_0289,javascript,Controlled_Lab,"const axios = require('axios');
+app.post('/webhook/test', async (req, res) => {
+  const response = await axios.get(req.body.callback_0);
+  res.send(response.data);
+});",1,SSRF,CWE-918,A01:2025,API7:2023,Alta,controlled_lab_v1,06fdfc090afcdec9203a6fab6fe2099f3b409529096e9219c6d378262b5c475e,family_06fdfc090afcdec9
+VULN_0292,javascript,Controlled_Lab,"const axios = require('axios');
+app.post('/webhook/test', async (req, res) => {
+  const response = await axios.get(req.body.callback_3);
+  res.send(response.data);
+});",1,SSRF,CWE-918,A01:2025,API7:2023,Alta,controlled_lab_v1,3b738d9613e1552fc86bb4453d9bef483999e5c9924efdabfc77851efb749eb5,family_3b738d9613e1552f
+VULN_0314,python,Controlled_Lab,"@app.get('/api/search')
+def search_records(query: str, max_res_2: int = 1000000):
+    # Unrestricted query max_res_2 allowing resource exhaustion
+    return db.query(Record).filter(Record.name.contains(query)).max_res_2(max_res_2).all()",1,RATE_LIMIT_ABSENCE,CWE-770,A06:2025,API4:2023,Media,controlled_lab_v1,faea563458c16a88a43ba516789872311a47ca84908a280f9a957b96bc4a9392,family_faea563458c16a88
+VULN_0315,python,Controlled_Lab,"@app.get('/api/search')
+def search_records(query: str, max_res_3: int = 1000000):
+    # Unrestricted query max_res_3 allowing resource exhaustion
+    return db.query(Record).filter(Record.name.contains(query)).max_res_3(max_res_3).all()",1,RATE_LIMIT_ABSENCE,CWE-770,A06:2025,API4:2023,Media,controlled_lab_v1,7cd463843614c611d099b2ccfaa92b162d85c733d47b24ee890180e709134f2b,family_7cd463843614c611
+VULN_0318,javascript,Controlled_Lab,"router.post('/login/attempt', async (req, res) => {
+  // No rate max_res_1er on sensitive authentication route
+  const isValid = await authService.checkCredentials(req.body.user, req.body.pass);
+  res.json({ ok: isValid });
+});",1,RATE_LIMIT_ABSENCE,CWE-770,A06:2025,API4:2023,Media,controlled_lab_v1,df9886093b3c42923e71853777bfabeb3d3af1d9484f27b6a6ba910a2c622707,family_df9886093b3c4292
+VULN_0327,java,Controlled_Lab,"@PostMapping(""/api/v1/auth/forgot-password"")
+public ResponseEntity<?> requestResetEmail(@RequestParam String email) {
+    // No throttling or rate max_res_0 middleware
+    emailService.sendPasswordResetEmail(email);
+    return ResponseEntity.ok().build();
+}",1,RATE_LIMIT_ABSENCE,CWE-770,A06:2025,API4:2023,Media,controlled_lab_v1,1a9c963db98da49c6f985013926ee5c3c9bd161d223ec34d4adbf1fcaadc2ab6,family_1a9c963db98da49c
+VULN_0336,python,Controlled_Lab,"@app.put('/api/users/{id}')
+def update_user(id: int, raw_data_4: dict):
+    user = db.query(Client_4).get(id)
+    for k, v in raw_data_4.items():
+        setattr(user, k, v) # Allows overwriting is_admin, role, balance
+    db.commit()",1,MASS_ASSIGNMENT,CWE-915,A06:2025,API3:2023,Media,controlled_lab_v1,cb557cf15a9ca62e170321ce0ff59989f83c941b3f3d1410a111ddb0b4078f6c,family_cb557cf15a9ca62e
+VULN_0339,javascript,Controlled_Lab,"app.put('/api/profile', async (req, res) => {
+  const updated = await Client_1.findByIdAndUpdate(req.user.id, req.body, { new: true });
+  res.json(updated);
+});",1,MASS_ASSIGNMENT,CWE-915,A06:2025,API3:2023,Media,controlled_lab_v1,cdbcea0dd4e2c1acc995693029f6fe7399f31b57c2f83c437523b976884310e8,family_cdbcea0dd4e2c1ac
+VULN_0343,javascript,Controlled_Lab,"app.put('/api/profile', async (req, res) => {
+  const updated = await Client_5.findByIdAndUpdate(req.user.id, req.body, { new: true });
+  res.json(updated);
+});",1,MASS_ASSIGNMENT,CWE-915,A06:2025,API3:2023,Media,controlled_lab_v1,b99f9272f2cf4a3f9affbfb827d72e0fec36513900c949c8fb0477f68d614fe3,family_b99f9272f2cf4a3f
+VULN_0352,java,Controlled_Lab,"@PutMapping(""/api/users/{id}"")
+public Client_2 updateClient_2(@PathVariable Long id, @RequestBody Map<String, Object> updates) {
+    Client_2 user = userRepo.findById(id).orElseThrow();
+    BeanUtils.copyProperties(updates, user);
+    return userRepo.save(user);
+}",1,MASS_ASSIGNMENT,CWE-915,A06:2025,API3:2023,Media,controlled_lab_v1,0a328de9dda3b41c11446bcafb238b6512743caefa2101f7aceba4e0c0e9e831,family_0a328de9dda3b41c
+VULN_0357,python,Controlled_Lab,"try:
+    perform_critical_operation_1(wallet_1, amount)
+except Exception:
+    pass # Silently ignores critical financial failure",1,EXCEPTIONAL_HANDLING,CWE-703,A10:2025,NONE,Baja,controlled_lab_v1,583551a45d1ef4777de7ef452ff93fffebf74b09de57eaad24a4409851d9c29b,family_583551a45d1ef477
+VULN_0374,typescript,Controlled_Lab,"try {
+  await this.auditLogger.logSecurityEvent(event);
+} catch (err) {
+  /* ignore failure */
+}",1,EXCEPTIONAL_HANDLING,CWE-703,A10:2025,NONE,Baja,controlled_lab_v1,e558a5c007540bac7bca40110a625a1a098ab54b0d3537abea9612b3740becbd,family_e558a5c007540bac
+VULN_0375,typescript,Controlled_Lab,"try {
+  await this.auditLogger.logSecurityEvent(event);
+} catch (err) {
+  /* ignore failure */
+}",1,EXCEPTIONAL_HANDLING,CWE-703,A10:2025,NONE,Baja,controlled_lab_v1,e558a5c007540bac7bca40110a625a1a098ab54b0d3537abea9612b3740becbd,family_e558a5c007540bac
+VULN_0376,typescript,Controlled_Lab,"try {
+  await this.auditLogger.logSecurityEvent(event);
+} catch (err) {
+  /* ignore failure */
+}",1,EXCEPTIONAL_HANDLING,CWE-703,A10:2025,NONE,Baja,controlled_lab_v1,e558a5c007540bac7bca40110a625a1a098ab54b0d3537abea9612b3740becbd,family_e558a5c007540bac
+VULN_0377,typescript,Controlled_Lab,"try {
+  await this.auditLogger.logSecurityEvent(event);
+} catch (err) {
+  /* ignore failure */
+}",1,EXCEPTIONAL_HANDLING,CWE-703,A10:2025,NONE,Baja,controlled_lab_v1,e558a5c007540bac7bca40110a625a1a098ab54b0d3537abea9612b3740becbd,family_e558a5c007540bac
+VULN_0378,typescript,Controlled_Lab,"try {
+  await this.auditLogger.logSecurityEvent(event);
+} catch (err) {
+  /* ignore failure */
+}",1,EXCEPTIONAL_HANDLING,CWE-703,A10:2025,NONE,Baja,controlled_lab_v1,e558a5c007540bac7bca40110a625a1a098ab54b0d3537abea9612b3740becbd,family_e558a5c007540bac
+VULN_0379,typescript,Controlled_Lab,"try {
+  await this.auditLogger.logSecurityEvent(event);
+} catch (err) {
+  /* ignore failure */
+}",1,EXCEPTIONAL_HANDLING,CWE-703,A10:2025,NONE,Baja,controlled_lab_v1,e558a5c007540bac7bca40110a625a1a098ab54b0d3537abea9612b3740becbd,family_e558a5c007540bac
+SAFE_0406,python,Controlled_Lab,"@app.get('/api/orders/{order_id}')
+def get_order(order_id: int, current_user: Operator_2 = Depends(get_current_user)):
+    order = db.query(Shipment_2).filter(Shipment_2.id == order_id, Shipment_2.user_id == current_user.id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail='Shipment_2 not found')
+    return order",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,c336020bbc4271f35ee9f2b5599edb8f0045bb7f3a1d2df871dfb539b7e75144,family_c336020bbc4271f3
+SAFE_0409,python,Controlled_Lab,"@app.get('/api/orders/{order_id}')
+def get_order(order_id: int, current_user: Operator_5 = Depends(get_current_user)):
+    order = db.query(Shipment_5).filter(Shipment_5.id == order_id, Shipment_5.user_id == current_user.id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail='Shipment_5 not found')
+    return order",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,b64faeee37d46d0b25afa5350a15cd0d7c0d6fea855be2f865972bf2f0ca5db9,family_b64faeee37d46d0b
+SAFE_0412,python,Controlled_Lab,"@app.delete('/api/admin/entities_2/{user_id}')
+@require_roles(['ROLE_ADMIN', 'SUPERADMIN'])
+def delete_user(user_id: int, current_user: Operator_2 = Depends(get_current_user)):
+    admin_service.remove_user(user_id)
+    return {'status': 'success'}",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,51f225a9010fc611e93c7e5a5c580f8e96322f59667128353a61f93439e4b4e0,family_51f225a9010fc611
+SAFE_0414,python,Controlled_Lab,"@app.delete('/api/admin/entities_4/{user_id}')
+@require_roles(['ROLE_ADMIN', 'SUPERADMIN'])
+def delete_user(user_id: int, current_user: Operator_4 = Depends(get_current_user)):
+    admin_service.remove_user(user_id)
+    return {'status': 'success'}",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,b27ef099a4dd6faa6f7c6aaed1ec7df01e51ee13c1b69f6b8460f8a19a63a879,family_b27ef099a4dd6faa
+SAFE_0428,python,Controlled_Lab,"@limiter.limit('5/minute')
+@app.post('/api/auth/login')
+def login(creds: LoginDto):
+    return auth_service.authenticate(creds)",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,0330b3e2169c3e02a9341e51413c2929826a63f5d835239e987a0bcb4ee78497,family_0330b3e2169c3e02
+SAFE_0429,python,Controlled_Lab,"@limiter.limit('5/minute')
+@app.post('/api/auth/login')
+def login(creds: LoginDto):
+    return auth_service.authenticate(creds)",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,0330b3e2169c3e02a9341e51413c2929826a63f5d835239e987a0bcb4ee78497,family_0330b3e2169c3e02
+SAFE_0430,python,Controlled_Lab,"@limiter.limit('5/minute')
+@app.post('/api/auth/login')
+def login(creds: LoginDto):
+    return auth_service.authenticate(creds)",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,0330b3e2169c3e02a9341e51413c2929826a63f5d835239e987a0bcb4ee78497,family_0330b3e2169c3e02
+SAFE_0431,python,Controlled_Lab,"@limiter.limit('5/minute')
+@app.post('/api/auth/login')
+def login(creds: LoginDto):
+    return auth_service.authenticate(creds)",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,0330b3e2169c3e02a9341e51413c2929826a63f5d835239e987a0bcb4ee78497,family_0330b3e2169c3e02
+SAFE_0432,python,Controlled_Lab,"@limiter.limit('5/minute')
+@app.post('/api/auth/login')
+def login(creds: LoginDto):
+    return auth_service.authenticate(creds)",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,0330b3e2169c3e02a9341e51413c2929826a63f5d835239e987a0bcb4ee78497,family_0330b3e2169c3e02
+SAFE_0433,python,Controlled_Lab,"@limiter.limit('5/minute')
+@app.post('/api/auth/login')
+def login(creds: LoginDto):
+    return auth_service.authenticate(creds)",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,0330b3e2169c3e02a9341e51413c2929826a63f5d835239e987a0bcb4ee78497,family_0330b3e2169c3e02
+SAFE_0440,python,Controlled_Lab,"class Operator_0UpdateDto(BaseModel):
+    name: str
+    bio: Optional[str] = None
+    # Explicit DTO prevents mass assignment of is_admin or balance",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,288cf8881aecef53d4beb989219144a9593e35abc1988d1a7df061255517d27a,family_288cf8881aecef53
+SAFE_0441,python,Controlled_Lab,"class Operator_1UpdateDto(BaseModel):
+    name: str
+    bio: Optional[str] = None
+    # Explicit DTO prevents mass assignment of is_admin or balance",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,415cfc804a329e234f0e619c16e3c1bacb10b93ae61d2d5d7cfddc6699fc36f6,family_415cfc804a329e23
+SAFE_0470,javascript,Controlled_Lab,"const allowedOrigins = ['https://app.example.com'];
+app.use(cors({ origin: allowedOrigins, credentials: true }));",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,231ee02996d2861977d0774655772ae0920a620b4be8bdeca5e0f9b5516a20fa,family_231ee02996d28619
+SAFE_0471,javascript,Controlled_Lab,"const allowedOrigins = ['https://app.example.com'];
+app.use(cors({ origin: allowedOrigins, credentials: true }));",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,231ee02996d2861977d0774655772ae0920a620b4be8bdeca5e0f9b5516a20fa,family_231ee02996d28619
+SAFE_0472,javascript,Controlled_Lab,"const allowedOrigins = ['https://app.example.com'];
+app.use(cors({ origin: allowedOrigins, credentials: true }));",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,231ee02996d2861977d0774655772ae0920a620b4be8bdeca5e0f9b5516a20fa,family_231ee02996d28619
+SAFE_0473,javascript,Controlled_Lab,"const allowedOrigins = ['https://app.example.com'];
+app.use(cors({ origin: allowedOrigins, credentials: true }));",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,231ee02996d2861977d0774655772ae0920a620b4be8bdeca5e0f9b5516a20fa,family_231ee02996d28619
+SAFE_0474,javascript,Controlled_Lab,"const allowedOrigins = ['https://app.example.com'];
+app.use(cors({ origin: allowedOrigins, credentials: true }));",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,231ee02996d2861977d0774655772ae0920a620b4be8bdeca5e0f9b5516a20fa,family_231ee02996d28619
+SAFE_0475,javascript,Controlled_Lab,"const allowedOrigins = ['https://app.example.com'];
+app.use(cors({ origin: allowedOrigins, credentials: true }));",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,231ee02996d2861977d0774655772ae0920a620b4be8bdeca5e0f9b5516a20fa,family_231ee02996d28619
+SAFE_0478,typescript,Controlled_Lab,"@Get(':id')
+@UseGuards(JwtAuthGuard, OwnershipGuard)
+async findOne(@Param('id') id: string, @CurrentOperator_2() user: Operator_2Entity) {
+  return this.orderService.findOperator_2Shipment_2(id, user.id);
+}",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,1d45ff7008b586e90c11f75b4c805a20cc0049ce7ba4e278749b2276db08cb2f,family_1d45ff7008b586e9
+SAFE_0480,typescript,Controlled_Lab,"@Get(':id')
+@UseGuards(JwtAuthGuard, OwnershipGuard)
+async findOne(@Param('id') id: string, @CurrentOperator_4() user: Operator_4Entity) {
+  return this.orderService.findOperator_4Shipment_4(id, user.id);
+}",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,019f76f04680e4c85440396527142fe965f6f305a3390096f2274a840f2003bd,family_019f76f04680e4c8

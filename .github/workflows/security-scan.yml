@@ -1,0 +1,202 @@
+name: Security Scan
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [dev, test, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  security-scan:
+    name: security-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout código del PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout rama base confiable en .trusted
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          path: .trusted
+
+      - name: Verificar disponibilidad de VulnMiner en .trusted
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [[ ! -f ".trusted/tools/vulnminer/vulnminer.py" || ! -f ".trusted/tools/vulnminer/requirements.txt" ]]; then
+            printf 'Error (código 2): No se encontró .trusted/tools/vulnminer en la rama base (%s). El detector confiable debe existir en la rama destino antes de evaluar Pull Requests.\n' "${BASE}" >&2
+            mkdir -p ./reportes
+            python3 - <<'PY'
+          import json
+          import os
+
+          base = os.environ.get("BASE", "")
+          payload = {
+              "tool": "vulnminer",
+              "overall_result": "ERROR",
+              "exit_code": 2,
+              "findings_count": 0,
+              "blocking_findings_count": 0,
+              "findings": [],
+              "error": f"No existe .trusted/tools/vulnminer en la rama base ({base}).",
+          }
+          with open("./reportes/analisis.json", "w", encoding="utf-8") as fh:
+              json.dump(payload, fh, ensure_ascii=False, indent=2)
+          PY
+            exit 2
+          fi
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: ".trusted/tools/vulnminer/requirements.txt"
+
+      - name: Instalar dependencias de VulnMiner
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r .trusted/tools/vulnminer/requirements.txt
+
+      - name: Ejecutar VulnMiner sobre cambios del PR
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python .trusted/tools/vulnminer/vulnminer.py scan . \
+            --diff-base "origin/${BASE}" \
+            --commit "${SHA}" \
+            --branch-source "${HEAD}" \
+            --branch-target "${BASE}" \
+            --pr-number "${PR}" \
+            --fail-on Alta \
+            --min-confidence 0.60 \
+            --format json,html \
+            --output ./reportes
+
+      - name: Subir artefacto vulnminer-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulnminer-report
+          path: reportes/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Publicar resumen de seguridad
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          report_file = Path("./reportes/analisis.json")
+
+          def md_cell(val: object) -> str:
+              text = str(val if val is not None else "N/A")
+              text = text.replace("\r", " ").replace("\n", " ").replace("|", "\\|")
+              return text
+
+          lines = ["## Resumen de Análisis de Seguridad (VulnMiner)", ""]
+
+          if not report_file.is_file():
+              lines.append("- **Resultado global:** `ERROR`")
+              lines.append("- **Detalle:** No se generó `./reportes/analisis.json`.")
+          else:
+              try:
+                  data = json.loads(report_file.read_text(encoding="utf-8"))
+              except Exception:
+                  lines.append("- **Resultado global:** `ERROR`")
+                  lines.append("- **Detalle:** El archivo `./reportes/analisis.json` está corrupto.")
+              else:
+                  result = md_cell(data.get("overall_result", "ERROR"))
+                  findings = data.get("findings") or []
+                  total = int(data.get("findings_count", len(findings)))
+                  blocking = int(data.get("blocking_findings_count", 0))
+                  files_count = data.get("files_analyzed_count", "N/A")
+                  lines.append(f"- **Resultado global:** `{result}`")
+                  lines.append(f"- **Archivos analizados:** `{md_cell(files_count)}`")
+                  lines.append(f"- **Hallazgos totales:** `{total}` (`{blocking}` bloqueantes)")
+                  if data.get("error"):
+                      lines.append(f"- **Error de ejecución:** {md_cell(data.get('error'))}")
+                  if findings:
+                      lines.extend([
+                          "",
+                          "| Microservicio | Archivo | Línea | Categoría | Severidad | Bloqueante |",
+                          "| --- | --- | ---: | --- | --- | :---: |",
+                      ])
+                      for item in findings:
+                          if not isinstance(item, dict):
+                              continue
+                          ms = md_cell(item.get("microservice", "N/A"))
+                          f_path = md_cell(item.get("file", "N/A"))
+                          line_no = md_cell(item.get("line", "-"))
+                          cat = md_cell(item.get("category", "N/A"))
+                          sev = md_cell(item.get("severity", "N/A"))
+                          blk = "Sí" if item.get("blocking") else "No"
+                          lines.append(f"| `{ms}` | `{f_path}` | {line_no} | {cat} | **{sev}** | {blk} |")
+
+          output = "\n".join(lines) + "\n"
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(output)
+          else:
+              print(output)
+          PY
+
+  notify-telegram:
+    name: notify-telegram
+    needs: security-scan
+    if: always() && needs.security-scan.result == 'failure'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exclusivo de la rama base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Descargar artefacto vulnminer-report
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: vulnminer-report
+          path: ./reportes
+
+      - name: Enviar alerta de seguridad a Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          BRANCH_SOURCE: ${{ github.head_ref }}
+          BRANCH_TARGET: ${{ github.base_ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [[ ! -f "scripts/notify_telegram.py" ]]; then
+            echo "Aviso: scripts/notify_telegram.py aún no existe en la rama base." >&2
+            exit 0
+          fi
+          python scripts/notify_telegram.py ./reportes/analisis.json

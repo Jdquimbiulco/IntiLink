@@ -1,0 +1,103 @@
+name: Build and Test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [dev, test, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build-service:
+    name: build-service (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [auth-service, stego-service]
+    steps:
+      - name: Checkout código del PR
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: "${{ matrix.service }}/package-lock.json"
+
+      - name: Instalar dependencias limpias
+        working-directory: ${{ matrix.service }}
+        run: npm ci
+
+      - name: Compilar TypeScript
+        working-directory: ${{ matrix.service }}
+        run: npm run build
+
+      - name: Ejecutar pruebas unitarias si existen
+        working-directory: ${{ matrix.service }}
+        run: npm test --if-present
+
+  build-and-test:
+    name: build-and-test
+    needs: build-service
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verificar compilación y pruebas de la matriz de microservicios
+        env:
+          MATRIX_RESULT: ${{ needs.build-service.result }}
+        run: |
+          if [[ "${MATRIX_RESULT}" != "success" ]]; then
+            printf 'Fallo en la matriz de compilación/pruebas por servicio (estado: %s).\n' "${MATRIX_RESULT}" >&2
+            exit 1
+          fi
+
+      # TODO: Habilitar pruebas de integración en 'dev' definiendo la variable de repositorio
+      # ENABLE_INTEGRATION_TESTS=true una vez se agregue el script automatizado (ej. levantando
+      # docker compose con auth-db, auth-service y stego-service y verificando /health + canal interno).
+      - name: Pruebas de integración entre microservicios (dev)
+        if: github.base_ref == 'dev' && vars.ENABLE_INTEGRATION_TESTS == 'true'
+        run: |
+          # TODO: Ejecutar suite real de integración (p. ej. npm run test:integration)
+          exit 1
+
+      # TODO: Habilitar pruebas funcionales, de API y de autenticación/RBAC en 'test' definiendo
+      # ENABLE_QA_TESTS=true cuando la colección postman/IntiLink.postman_collection.json esté
+      # parametrizada para ejecución automatizada con Newman contra el entorno efímero.
+      - name: Pruebas funcionales, de API y de autenticación (test)
+        if: github.base_ref == 'test' && vars.ENABLE_QA_TESTS == 'true'
+        run: |
+          # TODO: Ejecutar Newman / suite E2E de API y autenticación sobre entorno efímero
+          exit 1
+
+      - name: Validación final de origen permitido hacia producción (main)
+        if: github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "${HEAD_REF}" != "test" ]]; then
+            printf 'Validación final fallida: solo la rama test puede integrarse en main (recibido: %s).\n' "${HEAD_REF}" >&2
+            exit 1
+          fi
+
+      # TODO: Habilitar verificación cruzada del artefacto 'vulnminer-report' en 'main' definiendo
+      # ENABLE_RELEASE_ARTIFACT_CHECK=true (requiere permiso actions: read y consultar la API de
+      # GitHub Actions para confirmar que el run finalizado de Security Scan del mismo SHA publicó
+      # el artefacto 'vulnminer-report').
+      - name: Verificar existencia de artefacto de escaneo de seguridad (main)
+        if: github.base_ref == 'main' && vars.ENABLE_RELEASE_ARTIFACT_CHECK == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # TODO: Consultar /repos/${REPO}/actions/runs?head_sha=${HEAD_SHA} y verificar artefacto vulnminer-report
+          exit 1

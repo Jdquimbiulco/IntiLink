@@ -9,6 +9,11 @@ services:
       - "5433:5432"
     volumes:
       - auth_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
 
   auth-service:
     build: ./auth-service
@@ -17,9 +22,17 @@ services:
     env_file:
       - ./auth-service/.env
     depends_on:
-      - auth-db
+      auth-db:
+        condition: service_healthy
+    restart: on-failure
     volumes:
       - jwt_keys:/run/keys
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
   stego-service:
     build: ./stego-service
@@ -28,10 +41,17 @@ services:
     env_file:
       - ./stego-service/.env
     depends_on:
-      - auth-service
+      auth-service:
+        condition: service_healthy
     volumes:
       - jwt_keys:/run/keys:ro
       - stego_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5000/health >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
 volumes:
   auth_db_data:

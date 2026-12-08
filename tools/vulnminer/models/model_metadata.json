@@ -1,0 +1,58 @@
+{
+  "champion_model": "Support_Vector_Machine",
+  "selection_metric": "validation_macro_f1",
+  "random_seed": 42,
+  "dataset_hash": "33b7735ed0c0ba26ca28891dc1d6a3d4faa0743c5b4e23d60f14ba2bd7d48597",
+  "split_strategy": "grouped_by_normalized_content_hash",
+  "comparison_results": [
+    {
+      "model_name": "Random_Forest",
+      "best_params": {
+        "max_depth": null,
+        "min_samples_split": 2,
+        "n_estimators": 100
+      },
+      "train_time_sec": 8.867,
+      "val_accuracy": 0.5542,
+      "val_macro_f1": 0.7268,
+      "val_weighted_f1": 0.5377
+    },
+    {
+      "model_name": "Support_Vector_Machine",
+      "best_params": {
+        "estimator__C": 0.5
+      },
+      "train_time_sec": 9.0213,
+      "val_accuracy": 0.759,
+      "val_macro_f1": 0.8782,
+      "val_weighted_f1": 0.717
+    },
+    {
+      "model_name": "Logistic_Regression",
+      "best_params": {
+        "C": 0.5
+      },
+      "train_time_sec": 3.1635,
+      "val_accuracy": 0.747,
+      "val_macro_f1": 0.8593,
+      "val_weighted_f1": 0.7599
+    }
+  ],
+  "total_classes": 13,
+  "classes": [
+    "BOLA_IDOR",
+    "BROKEN_AUTHENTICATION",
+    "COMMAND_INJECTION",
+    "EXCEPTIONAL_HANDLING",
+    "HARDCODED_SECRET",
+    "MASS_ASSIGNMENT",
+    "MISSING_FUNCTION_AUTH",
+    "RATE_LIMIT_ABSENCE",
+    "SAFE_CODE",
+    "SECURITY_MISCONFIG",
+    "SQL_INJECTION",
+    "SSRF",
+    "WEAK_CRYPTO_HASH"
+  ],
+  "timestamp": "2026-11-28 23:21:50"
+}

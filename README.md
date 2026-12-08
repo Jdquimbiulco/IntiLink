@@ -691,6 +691,43 @@ El sistema cuenta con una guía completa paso a paso para reproducir los 12 esce
 * [Especificación OpenAPI 3.0 — STEGO Service](docs/openapi-stego.yaml)
 * [Colección de Solicitudes Thunder Client](postman/thunder-collection_IntiLink.json)
 * [Colección de Solicitudes Postman](postman/IntiLink.postman_collection.json)
+* [Pipeline DevSecOps, VulnMiner y Gobierno de Ramas](docs/devsecops.md)
+* [Registro de Incidente — Exposición Histórica de Secretos](docs/incidente-secretos-historial.md)
+
+---
+
+## 🛡️ Pipeline DevSecOps (GitHub Actions + VulnMiner)
+
+El repositorio integra un pipeline **DevSecOps** sobre Pull Requests con flujo obligatorio de promoción `feature/* -> dev -> test -> main`:
+
+* **`branch-guard`** (`.github/workflows/branch-guard.yml`): bloquea cualquier Pull Request que no cumpla la secuencia de ramas permitida.
+* **`security-scan`** (`.github/workflows/security-scan.yml`): ejecuta `VulnMiner` desde la copia confiable de la rama destino (`.trusted/tools/vulnminer/`) evaluando el diff del PR (`--fail-on Alta`, `--min-confidence 0.60`), publica el artefacto `vulnminer-report` y dispara `notify-telegram` (no bloqueante) en caso de rechazo o error.
+* **`build-and-test`** (`.github/workflows/build-and-test.yml`): ejecuta en matriz (`auth-service`, `stego-service`) `npm ci`, `npm run build` y `npm test --if-present` sobre Node.js 20.
+
+### Estado actual de pruebas automatizadas en CI
+
+Actualmente **no existen suites de pruebas automatizadas** en los microservicios. Por política de calidad (sin pasos simulados que aprueben en falso), las siguientes etapas en `.github/workflows/build-and-test.yml` permanecen **omitidas (`Skipped`)** y marcadas con `TODO` hasta su implementación:
+
+1. **Pruebas de integración en `dev`** (`vars.ENABLE_INTEGRATION_TESTS == 'true'`): levantamiento efímero con PostgreSQL y validación entre `auth-service` y `stego-service`.
+2. **Pruebas funcionales, de API y de autenticación/RBAC en `test`** (`vars.ENABLE_QA_TESTS == 'true'`): ejecución automatizada con Newman sobre `postman/IntiLink.postman_collection.json`.
+3. **Verificación cruzada del artefacto de seguridad en `main`** (`vars.ENABLE_RELEASE_ARTIFACT_CHECK == 'true'`): comprobación vía API de GitHub Actions de la presencia de `vulnminer-report` para el commit candidato (la validación `head_ref == test` sí se ejecuta de forma activa).
+
+Consulta el detalle completo de códigos de salida, secretos y Rulesets en [`docs/devsecops.md`](docs/devsecops.md).
+
+### Ejecución en CI y en un clon limpio
+
+En un clon recién descargado o en un runner de CI no existen archivos `.env` ni claves `.pem`/`.key` versionadas:
+
+1. **Archivos `.env`:** se crean copiando `auth-service/.env.example` y `stego-service/.env.example` a sus respectivos `.env`.
+2. **`SERVICE_TOKEN` aleatorio compartido:** en CI (y al inicializar entornos nuevos) se genera un único token aleatorio con `openssl rand -hex 32` y se escribe el mismo valor en `auth-service/.env` y `stego-service/.env` sin imprimirlo en bitácoras:
+   ```bash
+   cp auth-service/.env.example auth-service/.env
+   cp stego-service/.env.example stego-service/.env
+   TOKEN_CI="$(openssl rand -hex 32)"
+   sed -i "s|^SERVICE_TOKEN=.*|SERVICE_TOKEN=${TOKEN_CI}|" auth-service/.env stego-service/.env
+   unset TOKEN_CI
+   ```
+3. **Claves JWT y certificados TLS:** nunca se versionan en el repositorio; `auth-service` las genera automáticamente al iniciar en el volumen privado `jwt_keys` (`/run/keys`) y `stego-service` las consume en solo lectura tras superarse los `healthcheck` de PostgreSQL y AUTH.
 
 ## 🧪 Validación técnica
 

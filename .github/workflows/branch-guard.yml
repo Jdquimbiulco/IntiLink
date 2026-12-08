@@ -1,0 +1,40 @@
+name: Branch Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [dev, test, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  branch-guard:
+    name: branch-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validar política de integración entre ramas
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          allowed="false"
+          if [[ "${BASE_REF}" == "dev" && "${HEAD_REF}" == feature/* && -n "${HEAD_REF#feature/}" ]]; then
+            allowed="true"
+          elif [[ "${BASE_REF}" == "test" && "${HEAD_REF}" == "dev" ]]; then
+            allowed="true"
+          elif [[ "${BASE_REF}" == "main" && "${HEAD_REF}" == "test" ]]; then
+            allowed="true"
+          fi
+
+          if [[ "${allowed}" != "true" ]]; then
+            printf 'Integración no permitida: %s -> %s. Flujo obligatorio: feature -> dev -> test -> main\n' "${HEAD_REF}" "${BASE_REF}" >&2
+            exit 1
+          fi
+
+          printf 'Integración permitida: %s -> %s\n' "${HEAD_REF}" "${BASE_REF}"

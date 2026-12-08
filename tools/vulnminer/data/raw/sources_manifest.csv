@@ -1,0 +1,4 @@
+source_id,source_type,url,usage,license_or_access
+OWASP_Benchmark,public_reference,https://owasp.org/www-project-benchmark/,Referencia de patrones Java y seguridad web,Proyecto público OWASP
+NIST_SARD,public_reference,https://samate.nist.gov/SARD/,Referencia de CWEs y patrones vulnerables,Acceso público NIST
+Controlled_Lab,controlled_cases,,Casos sintéticos elaborados para el laboratorio,Elaboración propia
