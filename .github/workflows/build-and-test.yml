@@ -40,9 +40,9 @@ jobs:
         working-directory: ${{ matrix.service }}
         run: npm run build
 
-      - name: Ejecutar pruebas unitarias si existen
+      - name: Ejecutar pruebas unitarias
         working-directory: ${{ matrix.service }}
-        run: npm test --if-present
+        run: npm test
 
   build-and-test:
     name: build-and-test
@@ -51,53 +51,87 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Verificar compilación y pruebas de la matriz de microservicios
+      - name: Verificar compilación y pruebas unitarias de la matriz
         env:
           MATRIX_RESULT: ${{ needs.build-service.result }}
         run: |
           if [[ "${MATRIX_RESULT}" != "success" ]]; then
-            printf 'Fallo en la matriz de compilación/pruebas por servicio (estado: %s).\n' "${MATRIX_RESULT}" >&2
+            printf 'Fallo en la matriz de compilación/pruebas unitarias por servicio (estado: %s).\n' "${MATRIX_RESULT}" >&2
             exit 1
           fi
 
-      # TODO: Habilitar pruebas de integración en 'dev' definiendo la variable de repositorio
-      # ENABLE_INTEGRATION_TESTS=true una vez se agregue el script automatizado (ej. levantando
-      # docker compose con auth-db, auth-service y stego-service y verificando /health + canal interno).
-      - name: Pruebas de integración entre microservicios (dev)
-        if: github.base_ref == 'dev' && vars.ENABLE_INTEGRATION_TESTS == 'true'
-        run: |
-          # TODO: Ejecutar suite real de integración (p. ej. npm run test:integration)
-          exit 1
+      - name: Checkout código del PR
+        uses: actions/checkout@v4
 
-      # TODO: Habilitar pruebas funcionales, de API y de autenticación/RBAC en 'test' definiendo
-      # ENABLE_QA_TESTS=true cuando la colección postman/IntiLink.postman_collection.json esté
-      # parametrizada para ejecución automatizada con Newman contra el entorno efímero.
-      - name: Pruebas funcionales, de API y de autenticación (test)
-        if: github.base_ref == 'test' && vars.ENABLE_QA_TESTS == 'true'
-        run: |
-          # TODO: Ejecutar Newman / suite E2E de API y autenticación sobre entorno efímero
-          exit 1
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-      - name: Validación final de origen permitido hacia producción (main)
+      - name: Levantar entorno efímero con Docker Compose
+        run: bash scripts/ci_stack.sh up
+
+      - name: Pruebas de integración entre microservicios (dev, test, main)
+        run: node --test scripts/test_integration.mjs
+
+      - name: Pruebas funcionales, de API y de autenticación/autorización (test, main)
+        if: github.base_ref == 'test' || github.base_ref == 'main'
+        env:
+          CI_TEST_DOCKER_CONTROLS: "true"
+        run: node --test scripts/test_qa_api_auth.mjs
+
+      - name: Validación final de seguridad y manifiesto de versión estable (main)
         if: github.base_ref == 'main'
         env:
           HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           if [[ "${HEAD_REF}" != "test" ]]; then
             printf 'Validación final fallida: solo la rama test puede integrarse en main (recibido: %s).\n' "${HEAD_REF}" >&2
             exit 1
           fi
 
-      # TODO: Habilitar verificación cruzada del artefacto 'vulnminer-report' en 'main' definiendo
-      # ENABLE_RELEASE_ARTIFACT_CHECK=true (requiere permiso actions: read y consultar la API de
-      # GitHub Actions para confirmar que el run finalizado de Security Scan del mismo SHA publicó
-      # el artefacto 'vulnminer-report').
-      - name: Verificar existencia de artefacto de escaneo de seguridad (main)
-        if: github.base_ref == 'main' && vars.ENABLE_RELEASE_ARTIFACT_CHECK == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          TRACKED_SENSITIVE="$(git ls-files | grep -E '(^|/)\.env$|(^|/)keys/.*\.(pem|key)$|(^|/)node_modules/|(^|/)dist/' || true)"
+          if [[ -n "${TRACKED_SENSITIVE}" ]]; then
+            printf 'Validación final fallida: se detectaron archivos sensibles o artefactos versionados:\n%s\n' "${TRACKED_SENSITIVE}" >&2
+            exit 1
+          fi
+
+          for required_file in \
+            ".github/CODEOWNERS" \
+            ".github/workflows/branch-guard.yml" \
+            ".github/workflows/security-scan.yml" \
+            ".github/workflows/build-and-test.yml" \
+            "tools/vulnminer/VERSION" \
+            "tools/vulnminer/models/vulnerability_classifier.joblib"; do
+            if [[ ! -f "${required_file}" ]]; then
+              printf 'Validación final fallida: falta archivo crítico protegido: %s\n' "${required_file}" >&2
+              exit 1
+            fi
+          done
+
+          AUTH_VER="$(node -p "require('./auth-service/package.json').version")"
+          STEGO_VER="$(node -p "require('./stego-service/package.json').version")"
+          VM_VER="$(tr -d '[:space:]' < tools/vulnminer/VERSION)"
+
+          {
+            printf '## Validación Final de Liberación a Producción (`main`)\n\n'
+            printf '| Control | Resultado |\n'
+            printf '| :--- | :--- |\n'
+            printf '| PR evaluado | `#%s` (`%s` -> `main`) |\n' "${PR_NUMBER}" "${HEAD_REF}"
+            printf '| Commit candidato | `%s` |\n' "${HEAD_SHA}"
+            printf '| Higiene de secretos/claves en índice Git | Verificada (`0` archivos prohibidos) |\n'
+            printf '| Integridad de workflows, CODEOWNERS y modelo SEMMA | Verificada |\n'
+            printf '| Versión `auth-service` | `v%s` |\n' "${AUTH_VER}"
+            printf '| Versión `stego-service` | `v%s` |\n' "${STEGO_VER}"
+            printf '| Revisión `VulnMiner` | `%s` |\n' "${VM_VER}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Limpiar entorno efímero de Docker Compose
+        if: always()
         run: |
-          # TODO: Consultar /repos/${REPO}/actions/runs?head_sha=${HEAD_SHA} y verificar artefacto vulnminer-report
-          exit 1
+          if [[ -f scripts/ci_stack.sh ]]; then
+            bash scripts/ci_stack.sh status || true
+            bash scripts/ci_stack.sh down || true
+          fi
