@@ -112,6 +112,14 @@ test("Middleware authenticate valida cabecera Bearer y adjunta usuario decodific
 
   const validSub = crypto.randomUUID();
   const validJwt = signToken({ sub: validSub, username: "unit_user" });
+  let wrongSchemeNextCalled = false;
+  const resWrongScheme = createMockRes();
+  authenticate({ headers: { authorization: `Basic ${validJwt}` } }, resWrongScheme, () => {
+    wrongSchemeNextCalled = true;
+  });
+  assert.equal(wrongSchemeNextCalled, false);
+  assert.equal(resWrongScheme.statusCode, 401);
+
   const reqValid = { headers: { authorization: `Bearer ${validJwt}` } };
   const resValid = createMockRes();
   authenticate(reqValid, resValid, () => {
