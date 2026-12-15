@@ -85,7 +85,9 @@ Seguro2P/
 ---
 
 ### Guía Rápida para Windows (PowerShell / CMD)
-C
+
+En Windows: abra PowerShell en la raíz del proyecto, ejecute `python -m venv .venv`, active con `.venv\Scripts\Activate.ps1`, instale con `pip install -e .` y corra `python vulnminer.py scan .`.
+
 ### Guía Rápida para Linux (Ubuntu / Debian / Fedora / Arch)
 
 #### Opción A: Instalación global en 1 paso con `pipx` (recomendada, sin clonar el repo)

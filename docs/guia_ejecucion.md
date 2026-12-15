@@ -33,8 +33,8 @@ SELECT u.id, r.id FROM users u, roles r WHERE u.username='admin' AND r.name='ADM
 
 ```bash
 # Login
-curl -X POST http://localhost:4000/api/auth/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"pass"}'
+curl -X POST http://localhost:4000/api/auth/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"Admin123!"}'
 
 # Analizar imagen
-curl -X POST http://localhost:5000/api/steganography/analyze -H "Authorization: Bearer <JWT>" -F "file=@samples/test.png"
+curl -X POST http://localhost:5000/api/steganography/analyze -H "Authorization: Bearer <JWT>" -F "file=@imagen_limpia.png"
 ```
