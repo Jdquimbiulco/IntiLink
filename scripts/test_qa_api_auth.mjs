@@ -31,8 +31,9 @@ function buildImageForm(filePath, filename, mimeType) {
 
 function tamperJwtSignature(jwtString) {
   const parts = jwtString.split(".");
-  const tail = parts[2].slice(-1) === "A" ? "B" : "A";
-  return `${parts[0]}.${parts[1]}.${parts[2].slice(0, -1)}${tail}`;
+  const flip = parts[2][10] === "A" ? "B" : "A";
+  const alteredSig = `${parts[2].slice(0, 10)}${flip}${parts[2].slice(11)}`;
+  return `${parts[0]}.${parts[1]}.${alteredSig}`;
 }
 
 async function waitForAuthHealthy(timeoutMs = 15000) {

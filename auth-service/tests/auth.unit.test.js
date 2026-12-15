@@ -74,8 +74,9 @@ test("JWT RS256 firma claims esperados y rechaza firmas alteradas o claves ajena
   assert.equal(decoded.aud, "intilink-services");
 
   const segments = jwtValue.split(".");
-  const lastChar = segments[2].slice(-1) === "a" ? "b" : "a";
-  const alteredJwt = `${segments[0]}.${segments[1]}.${segments[2].slice(0, -1)}${lastChar}`;
+  const flipChar = segments[2][10] === "A" ? "B" : "A";
+  const alteredSig = `${segments[2].slice(0, 10)}${flipChar}${segments[2].slice(11)}`;
+  const alteredJwt = `${segments[0]}.${segments[1]}.${alteredSig}`;
   assert.throws(() => verifyToken(alteredJwt));
 
   const foreignPair = crypto.generateKeyPairSync("rsa", {
