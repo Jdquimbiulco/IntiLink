@@ -1,4 +1,0 @@
-FROM alpine:3.21
-ENV DB_PASSWORD=DEMO_ONLY_123456
-WORKDIR /app
-CMD ["sleep", "3600"]

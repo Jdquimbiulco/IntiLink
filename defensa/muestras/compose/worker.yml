@@ -1,6 +1,0 @@
-services:
-  worker:
-    image: alpine:3.21
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    command: ["sleep", "3600"]
