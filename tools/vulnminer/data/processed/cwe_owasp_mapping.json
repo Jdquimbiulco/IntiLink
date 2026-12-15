@@ -116,6 +116,96 @@
       "severity": "Baja",
       "description": "Eventos críticos de seguridad como intentos fallidos de inicio de sesión o cambios de privilegios no generan trazas de auditoría.",
       "recommendation": "Registrar eventos de autenticación, autorización y transacciones sensibles con metadatos contextuales (timestamp, user_id, ip)."
+    },
+    {
+      "cwe": "CWE-120",
+      "name": "Buffer Copy without Checking Size of Input",
+      "owasp_top10_2025": "A06:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Alta",
+      "description": "Una copia de cadena sin límite puede exceder la capacidad del búfer de destino.",
+      "recommendation": "Validar el tamaño de entrada y usar APIs con límites explícitos; preferir contenedores seguros que administren su propia capacidad."
+    },
+    {
+      "cwe": "CWE-134",
+      "name": "Use of Externally-Controlled Format String",
+      "owasp_top10_2025": "A05:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Alta",
+      "description": "Una cadena de formato controlable puede provocar lectura o escritura no intencionada de memoria.",
+      "recommendation": "Usar una cadena de formato constante y pasar el texto variable como argumento de datos, por ejemplo printf(\"%s\", message)."
+    },
+    {
+      "cwe": "CWE-416",
+      "name": "Use After Free",
+      "owasp_top10_2025": "A06:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Alta",
+      "description": "El programa accede a memoria después de haber liberado el objeto.",
+      "recommendation": "No reutilizar punteros después de liberar memoria; preferir RAII y tipos de propiedad que administren el ciclo de vida."
+    },
+    {
+      "cwe": "CWE-22",
+      "name": "Improper Limitation of a Pathname to a Restricted Directory",
+      "owasp_top10_2025": "A01:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Alta",
+      "description": "La concatenación de una ruta con una entrada no validada puede permitir escapar del directorio permitido.",
+      "recommendation": "Normalizar y resolver la ruta final, comprobar que permanezca dentro del directorio permitido y rechazar segmentos de traversal."
+    },
+    {
+      "cwe": "CWE-129",
+      "name": "Improper Validation of Array Index",
+      "owasp_top10_2025": "A06:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Alta",
+      "description": "El índice de un array no se valida contra sus límites antes del acceso.",
+      "recommendation": "Validar el índice contra el tamaño del contenedor antes de leer o escribir y usar APIs con comprobación de límites."
+    },
+    {
+      "cwe": "CWE-338",
+      "name": "Use of Cryptographically Weak Pseudo-Random Number Generator",
+      "owasp_top10_2025": "A04:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Alta",
+      "description": "Un generador pseudoaleatorio no criptográfico produce valores predecibles cuando se usa para códigos de acceso.",
+      "recommendation": "Generar códigos de acceso con un CSPRNG del sistema operativo y suficiente entropía."
+    },
+    {
+      "cwe": "CWE-502",
+      "name": "Deserialization of Untrusted Data",
+      "owasp_top10_2025": "A08:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Crítica",
+      "description": "La aplicación deserializa datos no confiables con mecanismos que pueden construir objetos peligrosos.",
+      "recommendation": "Evitar pickle, ObjectInputStream y otras APIs de deserialización insegura para datos externos; usar formatos de datos con esquemas y validación explícita."
+    },
+    {
+      "cwe": "CWE-347",
+      "name": "Improper Verification of Cryptographic Signature",
+      "owasp_top10_2025": "A07:2025",
+      "owasp_api_2023": "API2:2023",
+      "severity": "Crítica",
+      "description": "La aplicación acepta tokens sin verificar correctamente su firma criptográfica.",
+      "recommendation": "Validar la firma JWT con un algoritmo explícito y una clave confiable; rechazar tokens sin firma o con la verificación desactivada."
+    },
+    {
+      "cwe": "CWE-295",
+      "name": "Improper Certificate Validation",
+      "owasp_top10_2025": "A02:2025",
+      "owasp_api_2023": "API8:2023",
+      "severity": "Alta",
+      "description": "La aplicación desactiva o elude la validación del certificado TLS del servidor remoto.",
+      "recommendation": "Mantener la validación TLS predeterminada y confiar solo en certificados emitidos por autoridades verificadas; no aceptar todos los certificados."
+    },
+    {
+      "cwe": "CWE-79",
+      "name": "Improper Neutralization of Input During Web Page Generation (Cross-site Scripting)",
+      "owasp_top10_2025": "A05:2025",
+      "owasp_api_2023": "N/A",
+      "severity": "Alta",
+      "description": "Datos potencialmente controlados por el usuario se insertan en HTML sin escape contextual.",
+      "recommendation": "Escapar la salida según el contexto o usar APIs y plantillas que codifiquen automáticamente el contenido."
     }
   ]
 }

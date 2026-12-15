@@ -14,7 +14,22 @@
 ## 📋 Descripción del Proyecto
 VulnMiner es una solución integral y ejecutable por línea de comandos (CLI) que aplica técnicas de minería de datos y aprendizaje automático supervisado para el análisis estático de seguridad en arquitecturas de microservicios.
 
-La herramienta descubre automáticamente los servicios del proyecto analizado, procesa código fuente en múltiples lenguajes (**Python, TypeScript, JavaScript, Java**) y archivos de infraestructura/configuración (**YAML, Dockerfile**), clasifica debilidades conforme a los estándares **OWASP Top 10:2025** y **OWASP API Security Top 10:2023**, y genera reportes interactivos en **JSON** y **HTML**.
+La herramienta descubre archivos fuente y de configuración en todo el proyecto, incluidos archivos en la raíz y carpetas como `.github/`, `scripts/` y `tools/`. Lee código como texto y aplica extracción léxica y clasificación ML; no usa parsers AST específicos de cada lenguaje. El corpus SEMMA incluye ejemplos etiquetados de varios lenguajes y formatos, mientras que las firmas estáticas cubren patrones concretos de SQL injection, deserialización insegura, JWT sin verificación, validación TLS desactivada, XSS, rutas de archivo, secretos, criptografía débil, configuraciones de infraestructura y errores de memoria en C/C++. Estos hallazgos aparecen con `detection_method: "static_signature"`; las firmas no reemplazan análisis AST ni análisis de flujo de datos completo.
+
+Extensiones reconocidas:
+
+| Grupo | Extensiones |
+| --- | --- |
+| Python | `.py` |
+| JavaScript / TypeScript | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`, `.vue` |
+| C / C++ / C# | `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hh`, `.hpp`, `.hxx`, `.cs` |
+| JVM | `.java`, `.kt`, `.kts`, `.scala`, `.gradle` |
+| Go / Rust | `.go`, `.rs` |
+| Otros lenguajes | `.php`, `.rb`, `.swift`, `.dart`, `.m`, `.mm`, `.lua`, `.pl`, `.ex`, `.exs` |
+| Scripts / infraestructura | `.sh`, `.bash`, `.zsh`, `.ps1`, `.psm1`, `.tf`, `.hcl`, `.sql` |
+| Configuración / API | `.yml`, `.yaml`, `.json`, `.xml`, `.toml`, `.ini`, `.properties`, `.conf`, Dockerfile y definiciones OpenAPI |
+
+El dataset SEMMA incorpora muestras controladas de **Python, Java, JavaScript, TypeScript, C, C++, C#, Go, PHP, Ruby, SQL, shell y formatos de configuración/infraestructura**. Los ejemplos adicionales están en `src/semma/multilang_samples.py`; no son código de producción ni sustituyen un corpus real amplio. La fase `sample` agrega esas muestras solo a `train`, preservando los conjuntos de validación y prueba existentes; `model` conserva el clasificador vigente si un candidato no lo supera por al menos 0.02 de Macro F1 de validación. En esta revisión, el candidato no superó ese control y no se reemplazó el modelo publicado. `Verificar` sigue fuera del entrenamiento y sirve como evaluación independiente, junto con firmas estáticas de alta confianza. La cobertura no implica igual precisión en todos los lenguajes: revise los hallazgos antes de usarlos como única barrera de seguridad.
 
 ---
 
@@ -30,7 +45,7 @@ Seguro2P/
 ├── data/
 │   ├── raw/                         # Referencias de origen (SARD, OWASP Benchmark)
 │   └── processed/
-│       ├── dataset_vulnerabilidades.csv  # Dataset etiquetado (529 registros)
+│       ├── dataset_vulnerabilidades.csv  # Dataset etiquetado regenerable con SEMMA
 │       ├── train.csv, val.csv, test.csv  # Partición agrupada cercana a 70/15/15
 │       ├── data_dictionary.json     # Diccionario de datos
 │       └── cwe_owasp_mapping.json   # Correspondencias CWE <-> OWASP 2025/2023
@@ -146,19 +161,19 @@ Para regenerar los datos, gráficos, entrenamiento y evaluación desde cero:
 
 ```bash
 # Fase 1: Sample (Muestreo y partición 70/15/15)
-python src/semma/sample.py
+python -m src.semma.sample
 
 # Fase 2: Explore (Análisis exploratorio y gráficos estadísticos)
-python src/semma/explore.py
+python -m src.semma.explore
 
 # Fase 3: Modify (Extracción de características y pipeline TF-IDF)
-python src/semma/modify.py
+python -m src.semma.modify
 
 # Fase 4: Model (Entrenamiento y comparación de algoritmos)
-python src/semma/model.py
+python -m src.semma.model
 
 # Fase 5: Assess (Evaluación sobre conjunto de prueba independiente)
-python src/semma/assess.py
+python -m src.semma.assess
 ```
 
 O ejecute todo en una sola línea:
@@ -204,7 +219,7 @@ vulnminer scan [RUTA_PROYECTO] [OPCIONES]
 | `--fail-on` | `Alta` | Severidad mínima bloqueante (`Critica`/`Crítica`, `Alta`, `Media`, `Baja`). Bloquea hallazgos con severidad `>=` al umbral. |
 | `--no-fail` | Desactivado | Modo informativo: reporta todos los hallazgos pero devuelve siempre código `0` (salvo errores de ejecución). |
 | `--min-confidence <float>` | `0.60` | Confianza mínima del modelo (rango `0.0` a `1.0`) para reportar un hallazgo. Valores fuera de rango o no numéricos devuelven código `2`. |
-| `--diff-base <ref>` | `None` | Analiza únicamente los archivos modificados entre `<ref>` y `HEAD` (`git diff --name-only --diff-filter=ACMR <ref>...HEAD`), preservando el descubrimiento completo de microservicios. |
+| `--diff-base <ref>` | `None` | Compara `<ref>...HEAD` (triple punto: desde el merge-base) e incluye solo archivos añadidos, copiados, modificados o renombrados en ese delta. Descubre la estructura del proyecto para asignar contexto, pero no clasifica los archivos sin cambios. En los archivos cambiados analiza su contenido actual completo, no solo las líneas añadidas. |
 | `--changed-files <archivo.txt>` | `None` | Alternativa incremental: lee una lista de rutas modificadas (una por línea). |
 | `--commit <sha>` | `git rev-parse HEAD` | SHA del commit evaluado. Si se omite, intenta resolver `HEAD` automáticamente o deja `null`. |
 | `--branch-source <nombre>` | `None` | Nombre de la rama origen del Pull Request (ej. `feature/login`). |

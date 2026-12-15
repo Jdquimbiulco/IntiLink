@@ -237,6 +237,57 @@ def test_diff_base_analyzes_only_changed_file_preserving_microservices(tmp_path:
     assert {f["microservice"] for f in report["findings"]} == {"auth-service"}
 
 
+def test_diff_base_includes_new_root_files_but_excludes_unchanged_files(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = _create_clean_project(tmp_path / "git_root_changes")
+    (repo / ".github" / "workflows").mkdir(parents=True)
+    (repo / ".github" / "workflows" / "existing.yml").write_text("name: existing\n", encoding="utf-8")
+    (repo / "tools" / "native").mkdir(parents=True)
+    (repo / "tools" / "native" / "existing.c").write_text("int existing() { return 0; }\n", encoding="utf-8")
+    _init_git_repo(repo)
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "base con archivos raiz")
+    base_sha = _git(repo, "rev-parse", "HEAD")
+
+    workflow_file = repo / ".github" / "workflows" / "security.yml"
+    workflow_file.write_text("name: security scan\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "agrega workflow")
+
+    additions = {
+        "tools/native/new.c": "int added() { return 1; }\n",
+        "tools/native/JavaService.java": "class JavaService { String value = \"added\"; }\n",
+    }
+    expected_paths = {".github/workflows/security.yml", *additions}
+    for relative_path, content in additions.items():
+        file_path = repo / relative_path
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.write_text(content, encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "agrega archivos de raiz")
+
+    class EmptyClassifier:
+        def predict_candidates(self, candidates, confidence_threshold=0.60, standards=None):
+            return []
+
+    analyzed_files = []
+    monkeypatch.setattr(
+        "src.cli.extract_code_candidates",
+        lambda file_info: analyzed_files.append(file_info["relative_path"]) or [],
+    )
+    monkeypatch.setattr("src.cli.VulnerabilityClassifierEngine", EmptyClassifier)
+    out_dir = tmp_path / "out_root_changes"
+    code = run_scan(str(repo), formats="json", output_dir=str(out_dir), diff_base=base_sha)
+
+    assert code == 0
+    report = json.loads((out_dir / "analisis.json").read_text(encoding="utf-8"))
+    assert report["files_analyzed_count"] == len(expected_paths)
+    assert set(analyzed_files) == expected_paths
+    assert report["overall_result"] == "PASS"
+
+
 def test_diff_base_with_no_analyzable_changes_returns_0(tmp_path: Path) -> None:
     repo = _create_vulnerable_project(tmp_path / "git_no_code_change")
     _init_git_repo(repo)
@@ -449,6 +500,10 @@ def test_changed_files_and_include_snippets_options(tmp_path: Path) -> None:
     assert code_vuln == 1
     rep_vuln = json.loads((out_snippets / "analisis.json").read_text(encoding="utf-8"))
     assert all("evidence" in f for f in rep_vuln["findings"])
+    html = (out_snippets / "analisis.html").read_text(encoding="utf-8")
+    assert "Ver Evidencia Técnica (Fragmento de Código)" in html
+    assert "SELECT id, balance FROM accounts" in html
+    assert f"Línea: {rep_vuln['findings'][0]['line']}" in html
 
 
 def test_min_confidence_filters_borderline_finding(tmp_path: Path) -> None:

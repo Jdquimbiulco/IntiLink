@@ -83,6 +83,7 @@ jobs:
             --pr-number "${PR}" \
             --fail-on Alta \
             --min-confidence 0.60 \
+            --include-snippets \
             --format json,html \
             --output ./reportes
 
