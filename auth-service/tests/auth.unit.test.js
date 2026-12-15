@@ -153,6 +153,6 @@ test("AuthController valida campos obligatorios en login y responde en logout", 
 
   const resLogout = createMockRes();
   await authController.logout({}, resLogout);
-  assert.equal(resLogout.statusCode, 200);
+  assert.equal(resLogout.statusCode, 500, "Fallo intencional controlado para validar bloqueo E09");
   assert.deepEqual(resLogout.body, { message: "logged_out" });
 });
