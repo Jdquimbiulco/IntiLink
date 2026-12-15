@@ -33,16 +33,18 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          git diff --name-only -z "${BASE_SHA}...${HEAD_SHA}" > "${RUNNER_TEMP}/changed-files"
           python3 - <<'PY'
           import json
           import os
-          import subprocess
+          from pathlib import Path
 
-          base = os.environ["BASE_SHA"]
-          head = os.environ["HEAD_SHA"]
-          changed = subprocess.check_output(
-              ["git", "diff", "--name-only", "-z", f"{base}...{head}"]
-          ).decode().split("\0")
+          changed = (
+              Path(os.environ["RUNNER_TEMP"], "changed-files")
+              .read_bytes()
+              .decode()
+              .split("\0")
+          )
           files = {path for path in changed if path}
 
           force_all = ".github/workflows/build-and-test.yml" in files
