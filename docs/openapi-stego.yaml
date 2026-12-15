@@ -8,6 +8,7 @@ servers:
 paths:
   /api/steganography/analyze:
     post:
+      description: Analiza imágenes PNG/BMP enviadas en el campo file (multipart/form-data); límite 5 MB.
       security:
         - bearerAuth: []
       requestBody:
