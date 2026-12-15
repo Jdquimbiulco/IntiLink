@@ -12,6 +12,7 @@ paths:
   /api/auth/login:
     post:
       summary: Login
+      description: Público; limitado a 10 intentos/min por IP (express-rate-limit).
       requestBody:
         required: true
         content:
