@@ -17,7 +17,7 @@ El sistema está construido bajo tres principios fundamentales de ciberseguridad
 
 Asegúrate de tener los servicios levantados antes de empezar:
 ```bash
-cd /home/juanito/Documents/Materias/SoftwareSeguro/Proyecto/IntiLink
+cd <ruta-del-repositorio>/IntiLink
 docker compose up -d
 ```
 Verifica que los tres contenedores estén corriendo:

@@ -29,7 +29,7 @@ contraseñas reales, claves privadas ni JWT completos en capturas o informes.
 Desde PowerShell:
 
 ```powershell
-Set-Location C:\Users\LENOVO\Documents\Seguridad\IntiLink
+Set-Location <ruta>\IntiLink
 Copy-Item auth-service\.env.example auth-service\.env -Force
 Copy-Item stego-service\.env.example stego-service\.env -Force
 docker compose up --build -d

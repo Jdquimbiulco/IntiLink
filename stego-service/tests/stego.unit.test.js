@@ -232,4 +232,12 @@ test("verifyToken rechaza tokens expirados y con audiencia distinta a la permiti
     expiresIn: "15m"
   });
   assert.throws(() => verifyToken(wrongAudience), /audience invalid/);
+
+  const wrongIssuer = jwt.sign({ sub: userId }, privateKey, {
+    algorithm: "RS256",
+    issuer: "otro-emisor",
+    audience: "intilink-services",
+    expiresIn: "15m"
+  });
+  assert.throws(() => verifyToken(wrongIssuer), /issuer invalid/);
 });
