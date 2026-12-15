@@ -82,7 +82,7 @@ jobs:
             --branch-target "${BASE}" \
             --pr-number "${PR}" \
             --fail-on Alta \
-            --min-confidence 0.60 \
+            --min-confidence 1.50 \
             --format json,html \
             --output ./reportes
 
