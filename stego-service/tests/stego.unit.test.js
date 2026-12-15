@@ -203,8 +203,9 @@ test("Middleware authenticate en STEGO verifica JWT RS256 con clave pública y b
 
   let passedTampered = false;
   const parts = validJwt.split(".");
-  const last = parts[2].slice(-1) === "x" ? "y" : "x";
-  const tampered = `${parts[0]}.${parts[1]}.${parts[2].slice(0, -1)}${last}`;
+  const flip = parts[2][10] === "A" ? "B" : "A";
+  const alteredSig = `${parts[2].slice(0, 10)}${flip}${parts[2].slice(11)}`;
+  const tampered = `${parts[0]}.${parts[1]}.${alteredSig}`;
   const resTampered = createMockRes();
   authenticate({ headers: { authorization: `Bearer ${tampered}` } }, resTampered, () => {
     passedTampered = true;
