@@ -213,3 +213,23 @@ test("Middleware authenticate en STEGO verifica JWT RS256 con clave pública y b
   assert.equal(passedTampered, false);
   assert.equal(resTampered.statusCode, 401);
 });
+
+test("verifyToken rechaza tokens expirados y con audiencia distinta a la permitida", () => {
+  const userId = crypto.randomUUID();
+
+  const expired = jwt.sign({ sub: userId }, privateKey, {
+    algorithm: "RS256",
+    issuer: "intilink-auth",
+    audience: "intilink-services",
+    expiresIn: "-1m"
+  });
+  assert.throws(() => verifyToken(expired), /jwt expired/);
+
+  const wrongAudience = jwt.sign({ sub: userId }, privateKey, {
+    algorithm: "RS256",
+    issuer: "intilink-auth",
+    audience: "otro-servicio",
+    expiresIn: "15m"
+  });
+  assert.throws(() => verifyToken(wrongAudience), /audience invalid/);
+});
