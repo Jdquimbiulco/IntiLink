@@ -13,14 +13,107 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-changes:
+    name: detect-changes
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.filter.outputs.services }}
+      integration: ${{ steps.filter.outputs.integration }}
+      qa: ${{ steps.filter.outputs.qa }}
+      vulnminer: ${{ steps.filter.outputs.vulnminer }}
+    steps:
+      - name: Checkout código del PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detectar servicios y suites afectados
+        id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          base = os.environ["BASE_SHA"]
+          head = os.environ["HEAD_SHA"]
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", f"{base}...{head}"]
+          ).decode().split("\0")
+          files = {path for path in changed if path}
+
+          force_all = ".github/workflows/build-and-test.yml" in files
+          vulnminer_changed = force_all or any(
+              path.startswith("tools/vulnminer/") for path in files
+          )
+          auth_changed = force_all or any(path.startswith("auth-service/") for path in files)
+          stego_changed = force_all or any(path.startswith("stego-service/") for path in files)
+          services = [
+              service
+              for service, changed_service in (
+                  ("auth-service", auth_changed),
+                  ("stego-service", stego_changed),
+              )
+              if changed_service
+          ]
+
+          integration = force_all or auth_changed or stego_changed or any(
+              path.startswith("scripts/") or path == "docker-compose.yml"
+              for path in files
+          )
+          qa = force_all or auth_changed or stego_changed or any(
+              path == "scripts/test_qa_api_auth.mjs"
+              or path == "scripts/ci_stack.sh"
+              or path == "docker-compose.yml"
+              or path.startswith("postman/")
+              for path in files
+          )
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"services={json.dumps(services)}\n")
+              output.write(f"integration={str(integration).lower()}\n")
+              output.write(f"qa={str(qa).lower()}\n")
+              output.write(f"vulnminer={str(vulnminer_changed).lower()}\n")
+          PY
+
+  test-vulnminer:
+    name: test-vulnminer
+    needs: detect-changes
+    if: needs.detect-changes.outputs.vulnminer == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout código del PR
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: tools/vulnminer/requirements.txt
+
+      - name: Instalar dependencias de VulnMiner y pytest
+        working-directory: tools/vulnminer
+        run: python -m pip install -r requirements.txt pytest
+
+      - name: Ejecutar pruebas unitarias de VulnMiner
+        working-directory: tools/vulnminer
+        run: python -m pytest -q tests
+
   build-service:
     name: build-service (${{ matrix.service }})
+    needs: detect-changes
+    if: needs.detect-changes.outputs.services != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        service: [auth-service, stego-service]
+        service: ${{ fromJSON(needs.detect-changes.outputs.services) }}
     steps:
       - name: Checkout código del PR
         uses: actions/checkout@v4
@@ -46,36 +139,52 @@ jobs:
 
   build-and-test:
     name: build-and-test
-    needs: build-service
+    needs: [detect-changes, build-service, test-vulnminer]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Verificar compilación y pruebas unitarias de la matriz
         env:
+          DETECT_RESULT: ${{ needs.detect-changes.result }}
           MATRIX_RESULT: ${{ needs.build-service.result }}
+          SERVICES: ${{ needs.detect-changes.outputs.services }}
+          VULNMINER_RESULT: ${{ needs.test-vulnminer.result }}
+          VULNMINER_CHANGED: ${{ needs.detect-changes.outputs.vulnminer }}
         run: |
-          if [[ "${MATRIX_RESULT}" != "success" ]]; then
+          if [[ "${DETECT_RESULT}" != "success" ]]; then
+            printf 'No se pudieron detectar los cambios afectados (estado: %s).\n' "${DETECT_RESULT}" >&2
+            exit 1
+          fi
+          if [[ "${SERVICES}" != "[]" && "${MATRIX_RESULT}" != "success" ]]; then
             printf 'Fallo en la matriz de compilación/pruebas unitarias por servicio (estado: %s).\n' "${MATRIX_RESULT}" >&2
+            exit 1
+          fi
+          if [[ "${VULNMINER_CHANGED}" == "true" && "${VULNMINER_RESULT}" != "success" ]]; then
+            printf 'Fallo en las pruebas unitarias de VulnMiner (estado: %s).\n' "${VULNMINER_RESULT}" >&2
             exit 1
           fi
 
       - name: Checkout código del PR
+        if: needs.detect-changes.outputs.integration == 'true' || (needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main'))
         uses: actions/checkout@v4
 
       - name: Configurar Node.js 20
+        if: needs.detect-changes.outputs.integration == 'true' || (needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main'))
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Levantar entorno efímero con Docker Compose
+        if: needs.detect-changes.outputs.integration == 'true' || (needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main'))
         run: bash scripts/ci_stack.sh up
 
       - name: Pruebas de integración entre microservicios (dev, test, main)
+        if: needs.detect-changes.outputs.integration == 'true'
         run: node --test scripts/test_integration.mjs
 
       - name: Pruebas funcionales, de API y de autenticación/autorización (test, main)
-        if: github.base_ref == 'test' || github.base_ref == 'main'
+        if: needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main')
         env:
           CI_TEST_DOCKER_CONTROLS: "true"
         run: node --test scripts/test_qa_api_auth.mjs
@@ -129,7 +238,7 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Limpiar entorno efímero de Docker Compose
-        if: always()
+        if: always() && (needs.detect-changes.outputs.integration == 'true' || (needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main')))
         run: |
           if [[ -f scripts/ci_stack.sh ]]; then
             bash scripts/ci_stack.sh status || true

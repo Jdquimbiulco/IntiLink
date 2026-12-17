@@ -33,10 +33,20 @@ class CodeSecurityFeatureExtractor(BaseEstimator, TransformerMixin):
 
         # 1. Indicadores SQL
         has_sql_kw = int(bool(re.search(r'\b(select|insert|update|delete|drop|where|from|join)\b', lower_text)))
-        has_sql_concat = int(bool(re.search(r'(\bexecute\s*\(|\bquery\s*\(|\bexecuteQuery\s*\().*(\+|f["\']|\.format|\%s|\$\{)', text)))
+        has_sql_concat = int(bool(re.search(
+            r'(\bexecute\s*\(|\bquery\s*\(|\bexecuteQuery\s*\(|\bmysql_query\s*\(|'
+            r'\bsqlite3_(exec|prepare_v2)\s*\(|\b(sprintf|snprintf)\s*\().*'
+            r'(\+|f["\']|\.format|\%s|\$\{)',
+            text,
+            re.IGNORECASE | re.DOTALL,
+        )))
 
         # 2. Indicadores de Comandos del SO
-        has_cmd_kw = int(bool(re.search(r'\b(os\.system|subprocess|child_process|execSync|runtime\.getruntime|processbuilder)\b', lower_text)))
+        has_cmd_kw = int(bool(re.search(
+            r'\b(os\.system|subprocess|child_process|execSync|runtime\.getruntime|processbuilder|'
+            r'system|popen|execve|shell_exec|passthru|proc_open|process\.start)\b',
+            lower_text,
+        )))
 
         # 3. Indicadores de Secretos / Credenciales
         has_hardcoded_secrets = int(bool(re.search(r'(password|secret|jwt_secret|api_key|private_key)\s*[:=]\s*["\'][a-zA-Z0-9_\-\.\!@\#\$\%\^\&\*\=]{8,}["\']', text, re.IGNORECASE)))
