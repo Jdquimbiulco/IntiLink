@@ -521,12 +521,17 @@ def generate_html_report(scan_result: Dict[str, Any], output_path: str) -> None:
         .badge-cwe {{ background-color: #b2bec3; color: #2d3436; }}
         code {{ background: #f1f2f6; padding: 2px 6px; border-radius: 4px; font-family: monospace; }}
         pre {{
-            background: #2d3436;
-            color: #dfe6e9;
+            background: #ffffff;
+            color: #000000;
             padding: 15px;
             border-radius: 8px;
             overflow-x: auto;
             font-size: 13px;
+        }}
+        pre code {{
+            background: transparent;
+            color: inherit;
+            padding: 0;
         }}
         summary {{ cursor: pointer; color: var(--secondary); font-weight: bold; margin-top: 10px; }}
         .footer {{
