@@ -25,19 +25,172 @@ CATEGORY_DESCRIPTIONS = {
     "SSRF": "Falsificación de solicitudes del lado del servidor (SSRF) con URL no neutralizada",
     "RATE_LIMIT_ABSENCE": "Ausencia de límite de consumo de recursos o rate limiting en endpoint",
     "MASS_ASSIGNMENT": "Modificación no controlada de propiedades del objeto (Mass Assignment)",
-    "EXCEPTIONAL_HANDLING": "Manejo inadecuado de excepciones o silenciamiento de fallas críticas"
+    "EXCEPTIONAL_HANDLING": "Manejo inadecuado de excepciones o silenciamiento de fallas críticas",
+    "BUFFER_OVERFLOW": "Copia potencialmente insegura hacia un búfer de tamaño fijo",
+    "FORMAT_STRING": "Uso de una cadena controlable como formato de salida",
+    "USE_AFTER_FREE": "Acceso a memoria después de liberarla",
+    "PATH_TRAVERSAL": "Construcción de rutas con datos externos sin validación",
+    "OUT_OF_BOUNDS_READ": "Acceso a un array con un índice sin validar",
+    "WEAK_RANDOM": "Uso de un generador pseudoaleatorio no criptográfico para un código sensible",
+    "UNSAFE_DESERIALIZATION": "Deserialización de datos no confiables con una API insegura",
+    "JWT_SIGNATURE_VALIDATION": "Aceptación de tokens JWT sin validar su firma",
+    "TLS_CERTIFICATE_VALIDATION_DISABLED": "Validación del certificado TLS desactivada",
+    "XSS": "Inserción de datos no confiables en contenido HTML sin escape",
 }
 
 EVIDENCE_PATTERNS = {
-    "SQL_INJECTION": r"\b(select|insert|update|delete)\b.*(\+|f[\"']|\$\{)|\b(query|executequery)\s*\(",
-    "COMMAND_INJECTION": r"\b(os\.system|subprocess|execsync|runtime\.getruntime|processbuilder)\b",
+    "SQL_INJECTION": (
+        r"\b(select|insert|update|delete)\b.*(\+|f[\"']|\$\{|%s|\.format)|"
+        r"\b(query|executequery|mysql_query|sqlite3_exec|sqlite3_prepare_v2)\s*\(|"
+        r"\b(sprintf|snprintf)\s*\([^)]*\b(select|insert|update|delete)\b"
+    ),
+    "COMMAND_INJECTION": (
+        r"\b(?:os\.system\s*\(|subprocess(?:\.\w+)?\s*\(|execsync\s*\(|runtime\.getruntime\s*\(|"
+        r"processbuilder\s*\(|system\s*\(|popen\s*\(|execve\s*\(|shell_exec\s*\(|passthru\s*\(|"
+        r"proc_open\s*\(|process\.start\s*\()"
+    ),
     "WEAK_CRYPTO_HASH": r"\b(md5|sha1|des|ecb)\b",
     "HARDCODED_SECRET": r"(password|secret|api[_-]?key|private[_-]?key)\s*[:=]",
     "SECURITY_MISCONFIG": r"(debug\s*=\s*true|origin\s*:\s*['\"]\*|csrf\(\)\.disable|user root)",
-    "SSRF": r"\b(requests\.get|urllib\.request|openstream|axios\.get|fetch)\s*\(",
+    "SSRF": r"\b(requests\.get|urllib\.request|urlopen|openstream|axios\.get|fetch|curl_exec)\s*\(",
     "MASS_ASSIGNMENT": r"\b(setattr|copyproperties|findbyidandupdate|req\.body)\b",
     "EXCEPTIONAL_HANDLING": r"(except\s+exception|catch\s*\(|traceback\.format_exc)",
 }
+
+C_FORMATTED_SQL_PATTERN = re.compile(
+    r"\b(?:sprintf|snprintf|asprintf)\s*\([^;]*\b(select|insert|update|delete)\b[^;]*%s"
+    r"[^;]*\)\s*;?[\s\S]{0,500}\b(?:mysql_query|sqlite3_exec|sqlite3_prepare_v2|"
+    r"pqexec|sqlexecdirect)\s*\(",
+    re.IGNORECASE,
+)
+MULTILANGUAGE_SQL_INJECTION_PATTERN = re.compile(
+    r"""['"`]?\s*(?P<location>\b(?:select|insert|update|delete)\b)"""
+    r"""[\s\S]{0,220}(?:\+\s*\$?\w+|\.\s*\$?\w+|\$\{[^}]+\}|#\{[^}]+\}|%s)""",
+    re.IGNORECASE,
+)
+MULTILANGUAGE_COMMAND_INJECTION_PATTERN = re.compile(
+    r"(?P<location>\bsubprocess\.(?:run|call|Popen|check_output)\s*\([^)]*\bshell\s*=\s*true|"
+    r"\bexec\.Command\s*\(\s*[\"'](?:sh|bash)[\"'][\s\S]{0,80}?[\"']-c[\"']\s*,\s*\w+|"
+    r"\bProcess\.Start\s*\([^;\n]*\+\s*\w+|"
+    r"\b(?:os\.)?system\s*\(\s*\w+\s*\)|"
+    r"\bshell_exec\s*\(\s*\$\w+|"
+    r"\beval\s+[\"']?\$\w+)",
+    re.IGNORECASE,
+)
+STATIC_SIGNATURE_CONFIDENCE = 0.80
+STATIC_SIGNATURES = (
+    (
+        "UNSAFE_DESERIALIZATION",
+        re.compile(
+            r"(?P<location>\b(?:pickle\.(?:loads?|Unpickler)|unserialize|Marshal\.load)\s*\(|"
+            r"\bnew\s+ObjectInputStream\s*\(|\.\s*readObject\s*\(|"
+            r"\b(?:BinaryFormatter|LosFormatter)\b[\s\S]{0,160}\.Deserialize\s*\()",
+            re.IGNORECASE,
+        ),
+    ),
+    ("COMMAND_INJECTION", MULTILANGUAGE_COMMAND_INJECTION_PATTERN),
+    (
+        "JWT_SIGNATURE_VALIDATION",
+        re.compile(
+            r"""(?P<location>\bjwt\.decode\s*\([^)]*(?:["']?verify_signature["']?\s*:\s*false|"""
+            r"""verify\s*=\s*false))""",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "TLS_CERTIFICATE_VALIDATION_DISABLED",
+        re.compile(
+            r"(?P<location>ServerCertificateCustomValidationCallback\s*=\s*[^;\n]*=>\s*true|"
+            r"InsecureSkipVerify\s*:\s*true|rejectUnauthorized\s*:\s*false|"
+            r"\bverify\s*=\s*false\b|VERIFY_NONE)",
+            re.IGNORECASE,
+        ),
+    ),
+    ("SQL_INJECTION", MULTILANGUAGE_SQL_INJECTION_PATTERN),
+    ("SQL_INJECTION", C_FORMATTED_SQL_PATTERN),
+    (
+        "WEAK_CRYPTO_HASH",
+        re.compile(
+            r"""(?P<location>\b(?:MessageDigest\.getInstance\s*\(\s*["'](?:MD5|SHA-?1)["']|"""
+            r"""Digest::(?:MD5|SHA1)\.\w+|crypto\.createHash\s*\(\s*["'](?:md5|sha1)["']|"""
+            r"""MD5\.Create\s*\(|md5(?:_sum|_init)?\s*\(|sha1\s*\())""",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "HARDCODED_SECRET",
+        re.compile(
+            r"""(?P<location>\b\w*(?:password|passwd|secret|token|api[_-]?key)\w*"""
+            r"""\s*[:=]\s*["'][^"'$\r\n]{8,}["'])""",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "SECURITY_MISCONFIG",
+        re.compile(
+            r"(?P<location>\bprivileged\s*:\s*true\b|"
+            r"\bcidr_blocks\s*=\s*\[[^\]]*0\.0\.0\.0/0|"
+            r"\bautoindex\s+on\b|\bchmod\s+0?777\b|"
+            r"\bsslmode\s*=\s*disabled\b|\bpermissions\s*:\s*write-all\b|"
+            r"\bUSER\s+root\b|\bdebug\s*=\s*true\b)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "XSS",
+        re.compile(
+            r"""(?P<location>\.innerHTML\s*=\s*(?:[^;\n]*\+|`[^`]*\$\{)|"""
+            r"""fmt\.Fprintf\s*\([^,\n]+,\s*["'][^"']*<[^"']*%s)""",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "PATH_TRAVERSAL",
+        re.compile(
+            r"(?P<location>(?:Path|Paths)\.get\s*\([^)]*\b(?:filename|fileName|relativePath)\b|"
+            r"\.resolve\s*\(\s*(?:filename|fileName|relativePath)\b|"
+            r"path\.join\s*\([^)]*\b(?:filename|fileName|reportName)\b|"
+            r"__DIR__\s*\.\s*['\"][^'\"]*['\"]\s*\.\s*\$(?:filename|fileName))",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "BUFFER_OVERFLOW",
+        re.compile(
+            r"\b(?:char|wchar_t)\s+\w+\s*\[\s*\d+\s*\][\s\S]{0,200}"
+            r"(?P<location>\b(?:strcpy|strcat)\s*\()\s*\w+\s*,\s*\w+",
+            re.IGNORECASE,
+        ),
+    ),
+    ("FORMAT_STRING", re.compile(r"\bprintf\s*\(\s*[A-Za-z_]\w*\s*\)", re.IGNORECASE)),
+    (
+        "USE_AFTER_FREE",
+        re.compile(r"\bdelete\s+(?P<pointer>\w+)\s*;[\s\S]{0,200}\*\s*(?P=pointer)\b", re.IGNORECASE),
+    ),
+    (
+        "PATH_TRAVERSAL",
+        re.compile(
+            r"\b(?:std::)?(?:ifstream|ofstream)\s+\w+\s*\(\s*[\"'][^\"']*[/\\][\"']\s*\+\s*\w+",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "OUT_OF_BOUNDS_READ",
+        re.compile(
+            r"\bstd::array\s*<[^>]+,\s*\d+\s*>\s*(?P<array>\w+)"
+            r"[\s\S]{0,200}(?P<location>\b(?P=array)\s*\[\s*(?:index|idx|position)\s*\])",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "WEAK_RANDOM",
+        re.compile(
+            r"\b\w*(?:access|auth|verification|reset|session)\w*\s*\([^)]*\)"
+            r"[\s\S]{0,160}(?P<location>\brand\s*\()",
+            re.IGNORECASE,
+        ),
+    ),
+)
 
 OWASP_CATEGORY_NAMES = {
     "A01:2025": "A01:2025 Broken Access Control",
@@ -117,7 +270,17 @@ class VulnerabilityClassifierEngine:
             "SSRF": "CWE-918",
             "RATE_LIMIT_ABSENCE": "CWE-770",
             "MASS_ASSIGNMENT": "CWE-915",
-            "EXCEPTIONAL_HANDLING": "CWE-703"
+            "EXCEPTIONAL_HANDLING": "CWE-703",
+            "BUFFER_OVERFLOW": "CWE-120",
+            "FORMAT_STRING": "CWE-134",
+            "USE_AFTER_FREE": "CWE-416",
+            "PATH_TRAVERSAL": "CWE-22",
+            "OUT_OF_BOUNDS_READ": "CWE-129",
+            "WEAK_RANDOM": "CWE-338",
+            "UNSAFE_DESERIALIZATION": "CWE-502",
+            "JWT_SIGNATURE_VALIDATION": "CWE-347",
+            "TLS_CERTIFICATE_VALIDATION_DISABLED": "CWE-295",
+            "XSS": "CWE-79",
         }
 
     def predict_candidates(
@@ -142,16 +305,41 @@ class VulnerabilityClassifierEngine:
         for idx, (pred_idx, probas) in enumerate(zip(predictions, probabilities)):
             predicted_class = self.label_encoder.inverse_transform([pred_idx])[0]
             confidence = float(np.max(probas))
+            detection_method = "ml"
+            snippet = candidates[idx]["snippet"]
 
-            # Ignorar si el modelo lo clasifica como SAFE_CODE o la confianza es baja
-            if predicted_class == "SAFE_CODE" or confidence < confidence_threshold:
+            static_match = next(
+                (
+                    (category, match)
+                    for category, pattern in STATIC_SIGNATURES
+                    if (match := pattern.search(snippet))
+                ),
+                None,
+            )
+            if static_match:
+                if STATIC_SIGNATURE_CONFIDENCE < confidence_threshold:
+                    continue
+                predicted_class = static_match[0]
+                confidence = STATIC_SIGNATURE_CONFIDENCE
+                detection_method = "static_signature"
+            elif predicted_class == "SAFE_CODE" or confidence < confidence_threshold:
                 continue
 
             cand = candidates[idx]
             evidence_pattern = EVIDENCE_PATTERNS.get(predicted_class)
-            if evidence_pattern and not re.search(evidence_pattern, cand["snippet"], re.IGNORECASE | re.DOTALL):
+            if (
+                detection_method == "ml"
+                and evidence_pattern
+                and not re.search(evidence_pattern, cand["snippet"], re.IGNORECASE | re.DOTALL)
+            ):
                 continue
-            finding_line = int(cand.get("evidence_line", cand["start_line"]))
+            if detection_method == "static_signature" and static_match:
+                snippet_start_line = int(cand.get("snippet_start_line", cand["start_line"]))
+                match = static_match[1]
+                match_start = match.start("location") if "location" in match.re.groupindex else match.start()
+                finding_line = snippet_start_line + snippet.count("\n", 0, match_start)
+            else:
+                finding_line = int(cand.get("evidence_line", cand["start_line"]))
             rel_file = str(cand["file"]).replace("\\", "/")
             loc_key = (rel_file, finding_line, predicted_class)
             if loc_key in seen_locations:
@@ -205,6 +393,7 @@ class VulnerabilityClassifierEngine:
                 "evidence": cand["snippet"],
                 "recommendation": recommendation,
                 "blocking": False,
+                "detection_method": detection_method,
             }
             findings.append(finding)
             finding_counter += 1

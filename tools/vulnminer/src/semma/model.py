@@ -9,6 +9,7 @@ import time
 
 import joblib
 import pandas as pd
+import sklearn
 from scipy.sparse import vstack
 from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
@@ -23,6 +24,7 @@ from src.semma.modify import build_preprocessing_pipeline
 
 RANDOM_SEED = 42
 SCORING = "f1_macro"
+MIN_VALIDATION_F1_GAIN = 0.02
 
 
 def _dataset_hash(dataset: pd.DataFrame) -> str:
@@ -92,6 +94,33 @@ def run_model_phase() -> None:
         tuned_models[name] = tuned
 
     champion = max(results, key=lambda result: result["val_macro_f1"])
+    metadata_path = "models/model_metadata.json"
+    if os.path.exists(metadata_path):
+        with open(metadata_path, "r", encoding="utf-8") as file:
+            incumbent_metadata = json.load(file)
+        incumbent_name = incumbent_metadata.get("champion_model")
+        incumbent_result = next(
+            (
+                result
+                for result in incumbent_metadata.get("comparison_results", [])
+                if result.get("model_name") == incumbent_name
+            ),
+            None,
+        )
+        if incumbent_result:
+            results.append(incumbent_result)
+            minimum_candidate_score = incumbent_result["val_macro_f1"] + MIN_VALIDATION_F1_GAIN
+            if champion["val_macro_f1"] < minimum_candidate_score:
+                os.makedirs("reports", exist_ok=True)
+                with open("reports/model_comparison.json", "w", encoding="utf-8") as file:
+                    json.dump({"selection_metric": SCORING, "results": results}, file, indent=2)
+                print(
+                    "No se adopta el modelo candidato: no supera el Macro F1 de validación "
+                    f"vigente por al menos {MIN_VALIDATION_F1_GAIN:.2f} "
+                    f"({champion['val_macro_f1']:.4f} < {minimum_candidate_score:.4f})."
+                )
+                return
+
     champion_name = champion["model_name"]
     combined_df = pd.concat([train_df, validation_df], ignore_index=True)
     final_pipeline = build_preprocessing_pipeline()
@@ -112,7 +141,14 @@ def run_model_phase() -> None:
         "selection_metric": "validation_macro_f1",
         "random_seed": RANDOM_SEED,
         "dataset_hash": _dataset_hash(combined_df),
-        "split_strategy": "grouped_by_normalized_content_hash",
+        "split_strategy": "grouped_base_split_plus_train_only_multilanguage",
+        "scikit_learn_version": sklearn.__version__,
+        "training_records": len(combined_df),
+        "training_languages": sorted(combined_df["language"].unique().tolist()),
+        "additional_multilanguage_training_records": int(
+            (combined_df["source"] == "Controlled_Multilanguage_Lab").sum()
+        ),
+        "test_set_used_for_selection": False,
         "comparison_results": results,
         "total_classes": len(final_encoder.classes_),
         "classes": list(final_encoder.classes_),

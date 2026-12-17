@@ -12,6 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.semma.dataset_validation import content_hash, validate_dataset
+from src.semma.multilang_samples import MULTILANGUAGE_SAFE_SAMPLES, MULTILANGUAGE_VULNERABLE_SAMPLES
 from src.semma.split import write_splits
 
 # Fijar semilla para reproducibilidad
@@ -343,6 +344,32 @@ def generate_samples():
             })
             sample_id += 1
 
+    multilang_metadata = {
+        "SQL_INJECTION": ("CWE-89", "A05:2025", "NONE", "Alta"),
+        "COMMAND_INJECTION": ("CWE-78", "A05:2025", "NONE", "Crítica"),
+        "WEAK_CRYPTO_HASH": ("CWE-327", "A04:2025", "NONE", "Media"),
+        "HARDCODED_SECRET": ("CWE-798", "A04:2025", "API2:2023", "Alta"),
+        "SECURITY_MISCONFIG": ("CWE-16", "A02:2025", "API8:2023", "Media"),
+        "SSRF": ("CWE-918", "A01:2025", "API7:2023", "Alta"),
+        "MASS_ASSIGNMENT": ("CWE-915", "A06:2025", "API3:2023", "Media"),
+    }
+    for multilang_id, (language, category, snippet) in enumerate(
+        MULTILANGUAGE_VULNERABLE_SAMPLES, start=1
+    ):
+        cwe, owasp_top10, owasp_api, severity = multilang_metadata[category]
+        samples.append({
+            "id": f"MULTILANG_VULN_{multilang_id:04d}",
+            "language": language,
+            "source": "Controlled_Multilanguage_Lab",
+            "code_snippet": snippet,
+            "is_vulnerable": 1,
+            "category": category,
+            "cwe": cwe,
+            "owasp_top10": owasp_top10,
+            "owasp_api": owasp_api,
+            "severity": severity,
+        })
+
     # CATEGORÍA SEGURA (SAFE_CODE: is_vulnerable = 0)
     # Al menos 100 ejemplos requeridos por la especificación
     safe_templates = [
@@ -390,10 +417,25 @@ def generate_samples():
             })
             sample_id += 1
 
+    for language, snippet in MULTILANGUAGE_SAFE_SAMPLES:
+        samples.append({
+            "id": f"SAFE_{sample_id:04d}",
+            "language": language,
+            "source": "Controlled_Multilanguage_Lab",
+            "code_snippet": snippet,
+            "is_vulnerable": 0,
+            "category": "SAFE_CODE",
+            "cwe": "CWE-000",
+            "owasp_top10": "NONE",
+            "owasp_api": "NONE",
+            "severity": "Ninguna",
+        })
+        sample_id += 1
+
     df = pd.DataFrame(samples)
     # El dataset actual contiene casos controlados; sus fuentes públicas son referencias,
     # no afirmaciones de extracción literal de los repositorios citados.
-    df["source"] = "Controlled_Lab"
+    df.loc[df["source"] != "Controlled_Multilanguage_Lab", "source"] = "Controlled_Lab"
     df["project_id"] = "controlled_lab_v1"
     df["content_hash"] = df["code_snippet"].map(content_hash)
     df["group_id"] = "family_" + df["content_hash"].str[:16]
@@ -416,7 +458,13 @@ def run_sample_phase():
     if errors:
         raise ValueError("Dataset inválido: " + " ".join(errors))
 
-    quality = write_splits(df, Path("data/processed"))
+    additional_training_rows = df[df["source"] == "Controlled_Multilanguage_Lab"].copy()
+    base_dataset = df[df["source"] != "Controlled_Multilanguage_Lab"].copy()
+    quality = write_splits(
+        base_dataset,
+        Path("data/processed"),
+        additional_train_rows=additional_training_rows,
+    )
     train_df = pd.read_csv("data/processed/train.csv")
     val_df = pd.read_csv("data/processed/val.csv")
     test_df = pd.read_csv("data/processed/test.csv")

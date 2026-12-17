@@ -30,7 +30,7 @@ flowchart TD
     GATE -->|"Cualquiera en ❌ rojo"| NO["🔒 Botón Merge BLOQUEADO en gris"]
 ```
 
-> **Idea clave para explicar al docente:**  
+> **Idea clave para explicar al docente:**
 > Los **Workflows de GitHub Actions** (`branch-guard`, `security-scan`, `build-and-test`) son los **inspectores** que evalúan el Pull Request y dan un veredicto (✅ o ❌). Los **Rulesets** (`protect-dev`, `protect-test`, `protect-main`) son los **candados del servidor GitHub** que hacen cumplir ese veredicto bloqueando el `push` directo y el botón de `Merge`.
 
 ---
@@ -39,11 +39,11 @@ flowchart TD
 
 Los **Rulesets** viven en `Settings -> Rules -> Rulesets` dentro de GitHub. Todos están en estado **Active** y con **Bypass list vacía** (ni siquiera el dueño del repositorio puede saltárselos).
 
-| Ruleset | Rama que protege | Reglas activas | Qué impide en la práctica |
-| :--- | :---: | :--- | :--- |
-| **`protect-dev`** | `dev` | Sin `push` directo · sin `force push` · sin borrado · exige PR · exige los 3 checks (`branch-guard`, `security-scan`, `build-and-test`) | Impide subir código sin revisar al entorno de integración (`GH013`) y bloquea cualquier PR vulnerable o con pruebas rotas. |
-| **`protect-test`** | `test` | Mismas reglas estrictas sobre `test` | Impide que una rama `feature/*` salte directo a QA y bloquea el paso a `test` si fallan las pruebas funcionales, API, RBAC o Zero Trust. |
-| **`protect-main`** | `main` | Mismas reglas estrictas sobre producción (`main`) | Garantiza que a producción **solo** llegue código proveniente de `test` que ya superó todos los controles de seguridad, pruebas y verificación final. |
+| Ruleset                    | Rama que protege | Reglas activas                                                                                                                                        | Qué impide en la práctica                                                                                                                                       |
+| :------------------------- | :--------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`protect-dev`**  |     `dev`     | Sin `push` directo · sin `force push` · sin borrado · exige PR · exige los 3 checks (`branch-guard`, `security-scan`, `build-and-test`) | Impide subir código sin revisar al entorno de integración (`GH013`) y bloquea cualquier PR vulnerable o con pruebas rotas.                                    |
+| **`protect-test`** |     `test`     | Mismas reglas estrictas sobre `test`                                                                                                                | Impide que una rama `feature/*` salte directo a QA y bloquea el paso a `test` si fallan las pruebas funcionales, API, RBAC o Zero Trust.                      |
+| **`protect-main`** |     `main`     | Mismas reglas estrictas sobre producción (`main`)                                                                                                  | Garantiza que a producción **solo** llegue código proveniente de `test` que ya superó todos los controles de seguridad, pruebas y verificación final. |
 
 *(Complemento en el repo: `.github/CODEOWNERS` exige revisión del equipo `@Jdquimbiulco @StevenDev77 @Pa004` si alguien intenta tocar los workflows, `tools/vulnminer/` o `scripts/`).*
 
@@ -54,6 +54,7 @@ Los **Rulesets** viven en `Settings -> Rules -> Rulesets` dentro de GitHub. Todo
 Todos los workflows viven en `.github/workflows/`, se disparan únicamente con el evento seguro `pull_request` (nunca `pull_request_target`), usan permiso mínimo `contents: read` y pasan variables por `env:` para evitar inyección en shell.
 
 ### 1. `branch-guard` (`.github/workflows/branch-guard.yml`)
+
 - **Función:** Verifica la rama origen (`head_ref`) y la rama destino (`base_ref`) del Pull Request.
 - **Únicas rutas permitidas:**
   - `feature/*` → `dev`
@@ -62,6 +63,7 @@ Todos los workflows viven en `.github/workflows/`, se disparan únicamente con e
 - **Qué bloquea:** `feature/* → test` (`E03`), `feature/* → main` (`E04`), `dev → main` (`E05`) y cualquier otra combinación.
 
 ### 2. `security-scan` y `notify-telegram` (`.github/workflows/security-scan.yml`)
+
 - **Job requerido: `security-scan`**
   - Descarga el código del PR y hace un **segundo checkout de la rama base en `.trusted/`**.
   - Ejecuta nuestro modelo de minería de datos **SEMMA (`VulnMiner`)** **desde `.trusted/tools/vulnminer/vulnminer.py`** (así un PR malicioso jamás puede alterar el detector que lo audita).
@@ -77,6 +79,7 @@ Todos los workflows viven en `.github/workflows/`, se disparan únicamente con e
   - Envía una alerta HTML con los 10 campos obligatorios (sin código fuente ni secretos). Si Telegram falla, registra el error sin exponer el token y termina con código `0`, de modo que **el merge sigue bloqueado** (`E12`).
 
 ### 3. `build-and-test` (`.github/workflows/build-and-test.yml`)
+
 - **Matriz `build-service` (`auth-service` y `stego-service`):** en Node.js 20 ejecuta `npm ci`, `npm run build` (`tsc`) y `npm test` (pruebas unitarias nativas con claves efímeras).
 - **Job agregador `build-and-test` (progresivo según la rama destino — Tabla 2):**
   - **En `dev`, `test` y `main`:** verifica que la matriz haya pasado, levanta el stack efímero con `scripts/ci_stack.sh up` (`auth-db` + `auth-service` + `stego-service`, generando `.env` desde `.env.example` y un `SERVICE_TOKEN` aleatorio sin imprimirlo) y ejecuta **pruebas de integración** (`scripts/test_integration.mjs`).
@@ -91,6 +94,7 @@ Todos los workflows viven en `.github/workflows/`, se disparan únicamente con e
 Como `dev`, `test` y `main` están protegidas por Rulesets, **todo cambio futuro** (código, pruebas o archivos `.md`) debe subirse así:
 
 ### Paso 1 — Crear tu rama `feature/*` desde `dev` y subir el cambio
+
 ```bash
 # 1. Ir a dev y traer lo último de GitHub
 git fetch --prune
@@ -110,11 +114,13 @@ git push -u origin feature/nombre-de-tu-cambio
 ```
 
 ### Paso 2 — Abrir Pull Request hacia `dev`
+
 1. Entra a: `https://github.com/Jdquimbiulco/IntiLink/compare/dev...feature/nombre-de-tu-cambio?expand=1`
 2. Confirma arriba a la izquierda que diga **`base: dev`** (nunca `main`) y dale a **`Create pull request`**.
 3. Espera ~45 s a que `branch-guard`, `security-scan` y `build-and-test` salgan en **✅ verde** y dale a **`Merge pull request`**.
 
 ### Paso 3 — Promover hasta `test` y `main` (cuando quieras liberar)
+
 1. **`dev` → `test`:** `https://github.com/Jdquimbiulco/IntiLink/compare/test...dev?expand=1` → `Create pull request` → esperar checks en verde → `Merge`.
 2. **`test` → `main`:** `https://github.com/Jdquimbiulco/IntiLink/compare/main...test?expand=1` → `Create pull request` → esperar checks en verde → `Merge`.
 
@@ -123,6 +129,7 @@ git push -u origin feature/nombre-de-tu-cambio
 ## Parte 5. Guion de Demostración en Vivo frente al Docente (6–8 min)
 
 ### Antes de empezar (1 minuto antes de pasar)
+
 1. En tu terminal, deja tu copia limpia en `dev`:
    ```bash
    git fetch --prune && git checkout dev && git pull origin dev
@@ -143,14 +150,17 @@ git checkout dev
 git commit --allow-empty -m "demo: intento de push directo a dev"
 git push origin dev
 ```
+
 *(Saldrá en rojo `GH013: Repository rule violations found for refs/heads/dev`).*
 
 Limpia enseguida tu rama local:
+
 ```bash
 git reset --hard origin/dev
 ```
 
 **Qué explicas en voz alta:**
+
 > *"Primero demuestro el candado del servidor: aunque soy el dueño del repositorio, el Ruleset `protect-dev` con Bypass list vacía rechaza cualquier `push` directo con `GH013`. Todo cambio entra obligatoriamente por Pull Request."*
 
 ---
@@ -182,9 +192,11 @@ git push -u origin feature/demo-defensa
 2. Confirma **`base: dev` ← `compare: feature/demo-defensa`** y dale a **`Create pull request`**.
 
 **Qué explicas MIENTRAS corren los checks (~35 s):**
+
 > *"Subí una rama `feature/demo-defensa` con `Command Injection` (`execSync`) y `SQL Injection` por interpolación. En paralelo corren los 3 inspectores: `branch-guard` valida la ruta `feature/* -> dev`, `build-and-test` compila, corre pruebas unitarias y levanta Docker Compose para integración, y `security-scan` ejecuta nuestro modelo SEMMA `VulnMiner` desde `.trusted/` (copia de `dev`) solo sobre el `git diff` del PR."*
 
 **Cuando termine (~35 s):**
+
 - Señala `security-scan` en ❌ rojo (`código 1`) y el botón **`Merge pull request` bloqueado en gris**.
 - Cambia a **Telegram (Pestaña 4)** y muestra la alerta que acaba de llegar en vivo con los 10 campos y sin código fuente ni secretos.
 
@@ -207,6 +219,7 @@ git push origin feature/demo-defensa
 ### Acto 4 — Recorrido rápido por las demás evidencias ya registradas (~2 min)
 
 En la **Pestaña 3 (`Pull requests`)** muestra en 10 segundos cada escenario restante:
+
 1. **Ramas prohibidas (`E03`, `E04`, `E05`):** PRs **#3**, **#4** y **#5** bloqueados por `branch-guard`.
 2. **Fallo de pruebas (`E09`):** PR **#6** (`security-scan` ✅, `build-and-test` ❌ por prueba unitaria fallida).
 3. **Error del modelo código `2` (`E08`):** PR **#7** (bloqueo preventivo + alerta de error en Telegram).
