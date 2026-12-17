@@ -166,11 +166,10 @@ jobs:
           fi
 
       - name: Checkout código del PR
-        if: needs.detect-changes.outputs.integration == 'true' || (needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main'))
         uses: actions/checkout@v4
 
       - name: Configurar Node.js 20
-        if: needs.detect-changes.outputs.integration == 'true' || (needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main'))
+        if: needs.detect-changes.outputs.integration == 'true' || (needs.detect-changes.outputs.qa == 'true' && (github.base_ref == 'test' || github.base_ref == 'main')) || github.base_ref == 'main'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
