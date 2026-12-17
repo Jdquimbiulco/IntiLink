@@ -6,6 +6,33 @@ from src.scanner.discovery import discover_project_structure
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_discovers_common_programming_languages_and_root_tooling(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            samples = {
+                "main.c": "int main() { return 0; }\n",
+                "native.cpp": "int native() { return 0; }\n",
+                "Header.hpp": "#pragma once\n",
+                "Managed.cs": "class Managed {}\n",
+                "Service.java": "class Service {}\n",
+                "worker.go": "package worker\n",
+                "lib.rs": "fn main() {}\n",
+                "service.php": "<?php echo 'ok';\n",
+                "script.ps1": "Write-Output 'ok'\n",
+                "infra/main.tf": 'resource "example" "service" {}\n',
+                ".github/workflows/check.yml": "name: check\n",
+                "tools/vulnminer/scan.py": "print('scan')\n",
+            }
+            for relative_path, content in samples.items():
+                file_path = root / relative_path
+                file_path.parent.mkdir(parents=True, exist_ok=True)
+                file_path.write_text(content, encoding="utf-8")
+
+            result = discover_project_structure(str(root))
+            files = {file_info["relative_path"] for file_info in result["analyzable_files"]}
+
+        self.assertEqual(set(samples), files)
+
     def test_includes_dependency_manifests_and_api_definitions(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -66,6 +66,44 @@ RECOMMENDATIONS_BY_CWE: Dict[str, str] = {
         "Registrar intentos fallidos de autenticación, rechazos de autorización y operaciones "
         "críticas en logs estructurados sin exponer datos sensibles."
     ),
+    "CWE-120": (
+        "Validar el tamaño de entrada y usar APIs con límites explícitos; preferir contenedores "
+        "seguros que administren su propia capacidad."
+    ),
+    "CWE-134": (
+        "Usar una cadena de formato constante y pasar el texto variable como argumento de datos."
+    ),
+    "CWE-416": (
+        "No reutilizar punteros después de liberar memoria; preferir RAII y tipos de propiedad "
+        "que administren el ciclo de vida."
+    ),
+    "CWE-22": (
+        "Normalizar y resolver la ruta final, comprobar que permanezca dentro del directorio "
+        "permitido y rechazar segmentos de traversal."
+    ),
+    "CWE-129": (
+        "Validar el índice contra el tamaño del contenedor antes de leer o escribir y usar APIs "
+        "con comprobación de límites."
+    ),
+    "CWE-338": (
+        "Generar códigos de acceso con un CSPRNG del sistema operativo y suficiente entropía."
+    ),
+    "CWE-502": (
+        "Evitar deserializar datos externos con pickle, ObjectInputStream u otras APIs inseguras; "
+        "usar formatos con esquemas y validación explícita."
+    ),
+    "CWE-347": (
+        "Validar la firma JWT con un algoritmo explícito y una clave confiable; rechazar tokens "
+        "sin firma o con la verificación desactivada."
+    ),
+    "CWE-295": (
+        "Mantener la validación TLS predeterminada y confiar solo en certificados verificados; "
+        "no aceptar todos los certificados."
+    ),
+    "CWE-79": (
+        "Escapar la salida según el contexto o usar plantillas y APIs que codifiquen "
+        "automáticamente los datos insertados en HTML."
+    ),
 }
 
 RECOMMENDATIONS_BY_OWASP: Dict[str, str] = {
@@ -210,6 +248,8 @@ def format_finding_for_output(
     }
     if "technical_category" in finding:
         formatted["technical_category"] = finding["technical_category"]
+    if "detection_method" in finding:
+        formatted["detection_method"] = finding["detection_method"]
     if include_snippets and finding.get("evidence") is not None:
         formatted["evidence"] = str(finding["evidence"])
     return formatted

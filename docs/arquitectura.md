@@ -1,14 +1,15 @@
 # 🏛️ Documento de Arquitectura de Software Seguro — IntiLink Backend V1
 
-**Universidad de las Fuerzas Armadas ESPE**  
-**Departamento de Ciencias de la Computación**  
-**Materia:** Desarrollo Software Seguro  
+**Universidad de las Fuerzas Armadas ESPE**
+**Departamento de Ciencias de la Computación**
+**Materia:** Desarrollo Software Seguro
 
 ---
 
 ## 1. Resumen Arquitectónico
 
 IntiLink Backend V1 está concebido como una plataforma distribuida en **dos microservicios independientes** orientados al chat seguro:
+
 * **Microservicio AUTH (Puerto 4000):** Autoridad centralizada de identidad, emisor de JSON Web Tokens (JWT) asimétricos (RS256) y administrador de usuarios y roles mediante persistencia relacional N:M (PostgreSQL).
 * **Microservicio STEGO (Puerto 5000):** Analizador esteganográfico que inspecciona imágenes PNG y BMP mediante análisis estadístico del bit menos significativo (LSB).
 
@@ -27,7 +28,7 @@ flowchart TD
         RateLimiter["Rate Limiter (Login)"]
         ArgonEngine["Motor Criptográfico Argon2id / RS256 (Private Key)"]
         DB[(PostgreSQL :5433 - auth_db)]
-        
+      
         AuthAPI --> RateLimiter
         AuthAPI --> ArgonEngine
         AuthAPI --> DB
@@ -38,7 +39,7 @@ flowchart TD
         JWTValidator["Validador JWT (Public Key RS256)"]
         FileValidator["Validador Magic Bytes / MIME / Tamaño"]
         LSBDetector["Motor de Detección LSB (Chi-square Heuristic)"]
-        
+      
         StegoAPI --> JWTValidator
         StegoAPI --> FileValidator
         FileValidator --> LSBDetector
@@ -69,20 +70,20 @@ flowchart TD
 
 El control de acceso basado en roles se evalúa en tiempo real contra los registros vigentes de la tabla asociativa `user_roles`:
 
-| Recurso / Acción | ADMIN | ANALYST | USER | Público |
-|---|:---:|:---:|:---:|:---:|
-| `POST /api/auth/login` | ✅ | ✅ | ✅ | ✅ (con rate limit) |
-| `GET /api/auth/profile` | ✅ | ✅ | ✅ | ❌ |
-| `POST /api/auth/logout` | ✅ | ✅ | ✅ | ❌ |
-| `POST/GET /api/users` | ✅ | ❌ | ❌ | ❌ |
-| `PATCH /api/users/:id` | ✅ | ❌ | ❌ | ❌ |
-| `POST/GET /api/roles` | ✅ | ❌ | ❌ | ❌ |
-| `PATCH /api/roles/:id` | ✅ | ❌ | ❌ | ❌ |
-| `POST/GET /api/user-roles` | ✅ | ❌ | ❌ | ❌ |
-| `DELETE /api/user-roles/:id` | ✅ | ❌ | ❌ | ❌ |
-| `POST /internal/authorization/check` | Solo servicio STEGO con cabecera `x-service-token` | | | |
-| `POST /api/steganography/analyze` | ✅ | ✅ | ❌ | ❌ |
-| `GET /api/steganography/results/:id` | ✅ (si es dueño) | ✅ (si es dueño) | ❌ | ❌ |
+| Recurso / Acción                      |                        ADMIN                        |      ANALYST      | USER |      Público      |
+| -------------------------------------- | :--------------------------------------------------: | :---------------: | :--: | :-----------------: |
+| `POST /api/auth/login`               |                          ✅                          |        ✅        |  ✅  | ✅ (con rate limit) |
+| `GET /api/auth/profile`              |                          ✅                          |        ✅        |  ✅  |         ❌         |
+| `POST /api/auth/logout`              |                          ✅                          |        ✅        |  ✅  |         ❌         |
+| `POST/GET /api/users`                |                          ✅                          |        ❌        |  ❌  |         ❌         |
+| `PATCH /api/users/:id`               |                          ✅                          |        ❌        |  ❌  |         ❌         |
+| `POST/GET /api/roles`                |                          ✅                          |        ❌        |  ❌  |         ❌         |
+| `PATCH /api/roles/:id`               |                          ✅                          |        ❌        |  ❌  |         ❌         |
+| `POST/GET /api/user-roles`           |                          ✅                          |        ❌        |  ❌  |         ❌         |
+| `DELETE /api/user-roles/:id`         |                          ✅                          |        ❌        |  ❌  |         ❌         |
+| `POST /internal/authorization/check` | Solo servicio STEGO con cabecera `x-service-token` |                  |      |                    |
+| `POST /api/steganography/analyze`    |                          ✅                          |        ✅        |  ❌  |         ❌         |
+| `GET /api/steganography/results/:id` |                  ✅ (si es dueño)                  | ✅ (si es dueño) |  ❌  |         ❌         |
 
 ---
 

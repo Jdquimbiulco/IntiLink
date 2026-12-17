@@ -44,6 +44,7 @@ def extract_code_candidates(file_info: Dict[str, Any]) -> List[Dict[str, Any]]:
             "service": file_info["service"],
             "file": str(file_info["relative_path"]).replace("\\", "/"),
             "start_line": start_line,
+            "snippet_start_line": start_line,
             "snippet": chunk_text
         })
 
@@ -55,23 +56,34 @@ def extract_code_candidates(file_info: Dict[str, Any]) -> List[Dict[str, Any]]:
 
         # Si contiene palabras clave de interés en seguridad y endpoints de microservicios
         if re.search(
-            r'(execute|query|password|secret|key|system|exec|md5|sha1|cors|debug|openStream|axios|fetch|pass|jwt|'
+            r'(execute|query|password|secret|key|system|exec|popen|sprintf|snprintf|mysql_query|sqlite3_exec|'
+            r'shell_exec|passthru|proc_open|subprocess|strcpy|strcat|gets|printf|rand|delete|ifstream|ofstream|'
+            r'std::array|scores|index|md5|sha1|cors|debug|openStream|axios|fetch|pass|jwt|'
+            r'pickle|unserialize|marshal|objectinputstream|binaryformatter|insecureskipverify|'
+            r'servercertificate|rejectunauthorized|innerhtml|chmod|autoindex|privileged|cidr_blocks|'
             r'allow_origins|enableCors|include-stacktrace|exposure|USER\s+root|createStatement|createNativeQuery|'
             r'PreAuthorize|UseGuards|RolesGuard|@GetMapping|@PostMapping|@PutMapping|@DeleteMapping|@PatchMapping|'
             r'@Get\(|@Post\(|@Put\(|@Delete\(|@app\.|@router\.|requests\.|urllib|setattr|copyProperties|'
-            r'findById|traceback|except\s+Exception|catch\s*\(|proxy_pass|API_KEY|TOKEN)',
+            r'findById|traceback|except\s+Exception|catch\s*\(|proxy_pass|API_KEY|TOKEN|MessageDigest|'
+            r'Process\.Start|Runtime\.getRuntime|HttpClient|curl_exec)',
             line_clean,
             re.IGNORECASE,
         ):
             # Tomar línea con 1 anterior y 2 posteriores como contexto para capturar sentencias multilínea
             ctx_start = max(0, idx - 1)
             ctx_end = min(total_lines, idx + 3)
-            context_snippet = "".join(lines[ctx_start:ctx_end]).strip()
+            context_lines = lines[ctx_start:ctx_end]
+            context_snippet = "".join(context_lines).strip()
+            first_context_line = next(
+                (offset for offset, raw in enumerate(context_lines) if raw.strip()),
+                0,
+            )
 
             candidates.append({
                 "service": file_info["service"],
                 "file": str(file_info["relative_path"]).replace("\\", "/"),
                 "start_line": int(idx + 1),
+                "snippet_start_line": int(ctx_start + first_context_line + 1),
                 "evidence_line": int(idx + 1),
                 "snippet": context_snippet
             })

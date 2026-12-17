@@ -1351,3 +1351,96 @@ management:
 spring:
   datasource:
     password: ${DB_PASSWORD}",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,435ce68679c521aa9d669d105be4d52c0f8ae5f9c828b2b63fe2485c602cecef,family_435ce68679c521aa
+MULTILANG_VULN_0001,c,Controlled_Multilanguage_Lab,"snprintf(query, sizeof(query), ""SELECT id FROM users WHERE email='%s'"", email);
+sqlite3_exec(db, query, callback, 0, 0);",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,5300a19e023f0a4d4d0289341c8101a6e42286666326799e0af99dce0891c5a7,family_5300a19e023f0a4d
+MULTILANG_VULN_0002,csharp,Controlled_Multilanguage_Lab,"command.CommandText = ""SELECT id FROM users WHERE email='"" + email + ""'"";
+command.ExecuteReader();",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,400004e1dc77e62045ed05b5b650fb4db9a99eafa37e7e44e2940d6be220a0a3,family_400004e1dc77e620
+MULTILANG_VULN_0003,go,Controlled_Multilanguage_Lab,"query := fmt.Sprintf(""SELECT id FROM users WHERE email='%s'"", email)
+db.Query(query)",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,5c9d34052d1a5059f3c705e5aad1133dc9b0e00b6285ebbfaa094b37360aea2b,family_5c9d34052d1a5059
+MULTILANG_VULN_0004,php,Controlled_Multilanguage_Lab,"$sql = ""SELECT id FROM users WHERE email='"" . $email . ""'"";
+$db->query($sql);",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,aa29ec780807060d2ba1b1da9b74e46c3f43c4977985342df4c30cb2c603a0d9,family_aa29ec780807060d
+MULTILANG_VULN_0005,ruby,Controlled_Multilanguage_Lab,"db.execute(""SELECT id FROM users WHERE email = '#{email}'"")",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,da98dd75293d51b838eda12e9eadb002acc9d66ec604b9762915aac146ea8c85,family_da98dd75293d51b8
+MULTILANG_VULN_0006,sql,Controlled_Multilanguage_Lab,"SET @sql = 'SELECT id FROM users WHERE email = ''' + @email + '''';
+EXEC(@sql);",1,SQL_INJECTION,CWE-89,A05:2025,NONE,Alta,controlled_lab_v1,d0b28e01e39ee631c45a4f17e6400339ccbef6c942aa8c17004d1da556d4b7f1,family_d0b28e01e39ee631
+MULTILANG_VULN_0007,c,Controlled_Multilanguage_Lab,"void run_report(char *input) {
+    system(input);
+}",1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,cadba9d8b17f6a82c72e92071f6963c565643dd31bdcf8e23a976b470c8da956,family_cadba9d8b17f6a82
+MULTILANG_VULN_0008,csharp,Controlled_Multilanguage_Lab,"Process.Start(""cmd.exe"", ""/c "" + reportName);",1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,7f402ea5d8628a6fd9fc467a709b70b6a5a7e3ee9089bf06ae84adbcb2d52cbf,family_7f402ea5d8628a6f
+MULTILANG_VULN_0009,go,Controlled_Multilanguage_Lab,"exec.Command(""sh"", ""-c"", userCommand).Run()",1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,d05d8049526cb2b9b65812ab8f212deae6ddc3d6012ccd68e689283900de450a,family_d05d8049526cb2b9
+MULTILANG_VULN_0010,php,Controlled_Multilanguage_Lab,shell_exec($userCommand);,1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,bff4037671b021f82b652001b6a69fe32e6d7260e26a27f02cdd81659aad2910,family_bff4037671b021f8
+MULTILANG_VULN_0011,ruby,Controlled_Multilanguage_Lab,"system(""convert #{file_name} output.png"")",1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,bbd3e7ac30cab98b2b7e7c8bacd87070cbfc304ea76066c0b65e0fc251cf236a,family_bbd3e7ac30cab98b
+MULTILANG_VULN_0012,shell,Controlled_Multilanguage_Lab,"eval ""$USER_COMMAND""",1,COMMAND_INJECTION,CWE-78,A05:2025,NONE,Crítica,controlled_lab_v1,04d253c466c4eb2a55456606022f2ceded62909e7474dfb5a60a6297713fbde3,family_04d253c466c4eb2a
+MULTILANG_VULN_0013,c,Controlled_Multilanguage_Lab,"MD5_Init(&context);
+MD5_Update(&context, password, strlen(password));",1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,45230f758ed765cee41fc94f82e841b3f1273247a86a0304374ecfb4f2ae3b50,family_45230f758ed765ce
+MULTILANG_VULN_0014,csharp,Controlled_Multilanguage_Lab,"using var hash = MD5.Create();
+return hash.ComputeHash(passwordBytes);",1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,046e4cb30af32ae4ff7568a28c0eb6a8bc471814d7d212b59c580992d162d992,family_046e4cb30af32ae4
+MULTILANG_VULN_0015,go,Controlled_Multilanguage_Lab,"digest := md5.Sum([]byte(password))
+return hex.EncodeToString(digest[:])",1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,3cbee2eb2b4b97454677059e5eb5af03467b2229a4da3f481f6fd4fa1a3d3a89,family_3cbee2eb2b4b9745
+MULTILANG_VULN_0016,php,Controlled_Multilanguage_Lab,return md5($password);,1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,8396d6b9be1cef0f671a4824f92394c51d5137cdf04453f7b8f6c155acd3211a,family_8396d6b9be1cef0f
+MULTILANG_VULN_0017,ruby,Controlled_Multilanguage_Lab,Digest::SHA1.hexdigest(password),1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,9c46ba7b68e6719698148a3b863e4b692f490c6fce8a6f5d2d7d94224bfe5b79,family_9c46ba7b68e67196
+MULTILANG_VULN_0018,sql,Controlled_Multilanguage_Lab,INSERT INTO users (password_hash) VALUES (MD5(@password));,1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,8fe9b861755aa9e8990c5893e92694ddbedeac7e77cd5bdd6b25d3d5d8dbefb8,family_8fe9b861755aa9e8
+MULTILANG_VULN_0019,shell,Controlled_Multilanguage_Lab,"printf ""%s"" ""$PASSWORD"" | sha1sum",1,WEAK_CRYPTO_HASH,CWE-327,A04:2025,NONE,Media,controlled_lab_v1,9a6b4648d711b02bc745d8eed41d2d5bca87df54a737745cf6370bfc8438b4f9,family_9a6b4648d711b02b
+MULTILANG_VULN_0020,csharp,Controlled_Multilanguage_Lab,"private const string DbPassword = ""LabOnly_DbPassword_8271"";",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,f7a68f87a3d57fe0b2f1b02a7b6b5289414bcb233c8b901ccc5c186014a27241,family_f7a68f87a3d57fe0
+MULTILANG_VULN_0021,go,Controlled_Multilanguage_Lab,"const ApiToken = ""LabOnly_ApiToken_8271""",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,afd87eec4df306a6477b09bad7009c11cf768a3896439354910087c2228de048,family_afd87eec4df306a6
+MULTILANG_VULN_0022,php,Controlled_Multilanguage_Lab,$config = ['password' => 'LabOnly_DbPassword_8271'];,1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,8014a742246dd8446b5b1fbec4ff010179d1d2515c36e34ef2fd1b5558c27419,family_8014a742246dd844
+MULTILANG_VULN_0023,ruby,Controlled_Multilanguage_Lab,"API_SECRET = ""LabOnly_ApiToken_8271""",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,47f9186ade25f16911e365dcabea6bb9a094eefc5a819698e43c979cd1bcb767,family_47f9186ade25f169
+MULTILANG_VULN_0024,sql,Controlled_Multilanguage_Lab,"INSERT INTO app_config (config_key, config_value) VALUES ('db_password', 'LabOnly_DbPassword_8271');",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,24623598dbe945ebcecd29d6eeabcbf32b131ea6bc920d0f6cccec303472fbb0,family_24623598dbe945eb
+MULTILANG_VULN_0025,shell,Controlled_Multilanguage_Lab,DB_PASSWORD=LabOnly_DbPassword_8271,1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,6ba1c29df48577d0453b15c65a860248eddd3142647232fe38757ceb04c12560,family_6ba1c29df48577d0
+MULTILANG_VULN_0026,terraform,Controlled_Multilanguage_Lab,"password = ""LabOnly_DbPassword_8271""",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,02eb08168704da8a6b6455ab8bd4bc08a7210fca7ab30bdac776a73f37b8bfd5,family_02eb08168704da8a
+MULTILANG_VULN_0027,yaml,Controlled_Multilanguage_Lab,"database:
+  password: LabOnly_DbPassword_8271",1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,d1efbe977c96343d75a8070e6dc14a6817f70f35148b7ec110345014ab00e24f,family_d1efbe977c96343d
+MULTILANG_VULN_0028,dockerfile,Controlled_Multilanguage_Lab,ENV DB_PASSWORD=LabOnly_DbPassword_8271,1,HARDCODED_SECRET,CWE-798,A04:2025,API2:2023,Alta,controlled_lab_v1,e7f0e6d543a021d197628e4691b22c684c56074c4f76a369cad37351b123157e,family_e7f0e6d543a021d1
+MULTILANG_VULN_0029,compose,Controlled_Multilanguage_Lab,"services:
+  worker:
+    privileged: true",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,57059b69d73267b42a9545a0e4093ce5c17073038304f0d190bd16aa0c6b05fb,family_57059b69d73267b4
+MULTILANG_VULN_0030,kubernetes,Controlled_Multilanguage_Lab,"spec:
+  containers:
+    - name: worker
+      securityContext:
+        privileged: true",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,1c19298cf32c0c98bd7c4704607d9fc807268a5ea1454f0dff35e9f26c3c2322,family_1c19298cf32c0c98
+MULTILANG_VULN_0031,terraform,Controlled_Multilanguage_Lab,"ingress {
+  cidr_blocks = [""0.0.0.0/0""]
+}",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,1793dc38927823db77c51e40ca0cc79958a01c6d98e523f9a94083a3fb29b39a,family_1793dc38927823db
+MULTILANG_VULN_0032,nginx,Controlled_Multilanguage_Lab,"location /files/ {
+    autoindex on;
+}",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,6f030574a26879444d221fc8291ccdcec743efa15fddcc7930dce9de7d293cf0,family_6f030574a2687944
+MULTILANG_VULN_0033,github_actions,Controlled_Multilanguage_Lab,permissions: write-all,1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,d26bc015b683ab0a067f7aefbea8c6dd4dd8ee4b16198f74fe09369f5562fc6e,family_d26bc015b683ab0a
+MULTILANG_VULN_0034,dockerfile,Controlled_Multilanguage_Lab,"FROM alpine:3.21
+USER root",1,SECURITY_MISCONFIG,CWE-16,A02:2025,API8:2023,Media,controlled_lab_v1,84cee3ac8f74748cdc9a537506856363c68de0fff811fb8a0b980ed124822d39,family_84cee3ac8f74748c
+MULTILANG_VULN_0035,go,Controlled_Multilanguage_Lab,"func fetch(target string) {
+    http.Get(target)
+}",1,SSRF,CWE-918,A01:2025,API7:2023,Alta,controlled_lab_v1,6600416ff042edd1f285275c27d96d0de84d82c9d24d5bbec9cc964c0e0a1411,family_6600416ff042edd1
+MULTILANG_VULN_0036,csharp,Controlled_Multilanguage_Lab,await httpClient.GetAsync(userSuppliedUrl);,1,SSRF,CWE-918,A01:2025,API7:2023,Alta,controlled_lab_v1,a14eb7b7cb7dfaee4f5cc7ea7d81d2b611e8d258b5435ee15a90f6fbde77e1ad,family_a14eb7b7cb7dfaee
+MULTILANG_VULN_0037,php,Controlled_Multilanguage_Lab,return file_get_contents($targetUrl);,1,SSRF,CWE-918,A01:2025,API7:2023,Alta,controlled_lab_v1,b845efeb9abbf2aaf698adb62d5a882c10afd9a6f7a18d142e528842ad25198a,family_b845efeb9abbf2aa
+MULTILANG_VULN_0038,ruby,Controlled_Multilanguage_Lab,URI.open(params[:target_url]).read,1,SSRF,CWE-918,A01:2025,API7:2023,Alta,controlled_lab_v1,b468c5c388943a1aad62e91de1e89961370e732f6a72e66463bd6c6e619b45ea,family_b468c5c388943a1a
+MULTILANG_VULN_0039,csharp,Controlled_Multilanguage_Lab,"foreach (var property in request.GetType().GetProperties()) {
+    entity.GetType().GetProperty(property.Name)?.SetValue(entity, property.GetValue(request));
+}",1,MASS_ASSIGNMENT,CWE-915,A06:2025,API3:2023,Media,controlled_lab_v1,b550dea0ff22a1311bd7fede3e05893861b3bcb7dcfb66db67138eae929f15ff,family_b550dea0ff22a131
+MULTILANG_VULN_0040,php,Controlled_Multilanguage_Lab,$user->fill($request->all());,1,MASS_ASSIGNMENT,CWE-915,A06:2025,API3:2023,Media,controlled_lab_v1,86ed522e972d15651dc4028879984578b931ef181f5f7182a7745fb0160a4390,family_86ed522e972d1565
+SAFE_0530,c,Controlled_Multilanguage_Lab,"snprintf(buffer, sizeof(buffer), ""%s"", user_input);",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,14a4f2c496d16456e906d1936464758de0dde777174f1946b163b55ba1350a5f,family_14a4f2c496d16456
+SAFE_0531,cpp,Controlled_Multilanguage_Lab,"std::string message = user_input;
+std::cout << message;",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,6a696d74235d32b48ecc184397d88cf318fd26f021cd207ba5448850a1af3877,family_6a696d74235d32b4
+SAFE_0532,csharp,Controlled_Multilanguage_Lab,"command.CommandText = ""SELECT id FROM users WHERE email = @email"";
+command.Parameters.AddWithValue(""@email"", email);",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,db30df7990cdc970394d4fd548c405aca5cc17828f0fd0df12d13ac49e1dee8d,family_db30df7990cdc970
+SAFE_0533,go,Controlled_Multilanguage_Lab,"db.Query(""SELECT id FROM users WHERE email = $1"", email)",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,013815d895fa8b483b9d5f737797e211de2aa4f400259acc3fdd57d5baba21db,family_013815d895fa8b48
+SAFE_0534,php,Controlled_Multilanguage_Lab,"$stmt = $db->prepare(""SELECT id FROM users WHERE email = ?"");
+$stmt->execute([$email]);",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,c6cf28022bb26ffeb98ea0ca779a1a75459993a5fcfddc88de1008063f2f385a,family_c6cf28022bb26ffe
+SAFE_0535,ruby,Controlled_Multilanguage_Lab,"db.execute(""SELECT id FROM users WHERE email = ?"", [email])",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,d96c2ae91ade7f6762a9e95c2195dae8b75666e839b1bf03b2e57f28f12f1d9d,family_d96c2ae91ade7f67
+SAFE_0536,sql,Controlled_Multilanguage_Lab,"EXEC sp_executesql @statement, N'@email nvarchar(200)', @email = @email;",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,fa41b2db0eef8c7b1cb0fa05ec4276b350edf0273c4cab82ccb3c2ea1e561dd8,family_fa41b2db0eef8c7b
+SAFE_0537,shell,Controlled_Multilanguage_Lab,"printf ""%s\n"" ""$USER_INPUT""",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,63f954e0bc9b949a99201252ebb3492d768f1f6b2a95dc26b47f10298c29cf53,family_63f954e0bc9b949a
+SAFE_0538,terraform,Controlled_Multilanguage_Lab,"cidr_blocks = [""10.0.0.0/16""]",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,fbb36c016bcff0c0a3f5418e4b1561da27677024feadbc33b7b6cc22de677356,family_fbb36c016bcff0c0
+SAFE_0539,yaml,Controlled_Multilanguage_Lab,"database:
+  password: ${DB_PASSWORD}",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,7fbcfc852bb1cc71f2fc385a5572e38b3597040301877f66e3709d5ff7b133c1,family_7fbcfc852bb1cc71
+SAFE_0540,dockerfile,Controlled_Multilanguage_Lab,"FROM alpine:3.21
+USER 10001",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,ff0d9a7d20ce2446cafd8584a00d8765aed9a3906c0a947b10e96e7ea0c1bdbc,family_ff0d9a7d20ce2446
+SAFE_0541,compose,Controlled_Multilanguage_Lab,"services:
+  worker:
+    privileged: false",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,40925875dfea8a0201b1aec62112bf603016138465019b6e81a0df0b8bd5486b,family_40925875dfea8a02
+SAFE_0542,kubernetes,Controlled_Multilanguage_Lab,"securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,80ae30f9701597328917cf7a9c125f76fa844c08f99fe7870e40c7d040d6f71d,family_80ae30f970159732
+SAFE_0543,nginx,Controlled_Multilanguage_Lab,"location /files/ {
+    autoindex off;
+}",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,02513189bdd5c3ca9ba3da0356661a1263583c6ce45cd8cd1ebb9ff825ea1cb3,family_02513189bdd5c3ca
+SAFE_0544,github_actions,Controlled_Multilanguage_Lab,"permissions:
+  contents: read",0,SAFE_CODE,CWE-000,NONE,NONE,Ninguna,controlled_lab_v1,af8bacfe871772e24491d9ec30f36cd34037c3cae21dc7447c35b422cbd5ee45,family_af8bacfe871772e2

@@ -195,6 +195,7 @@ Los 12 escenarios de la Tabla 3 se ejecutaron en GitHub real (PRs #1 a #9). El d
 | [devsecops.md](docs/devsecops.md) | Detalle del pipeline, códigos de salida, secretos y rulesets |
 | [guia_github_ui_y_escenarios_E01_E12.md](docs/guia_github_ui_y_escenarios_E01_E12.md) | Paso a paso de configuración en GitHub y cómo reproducir cada escenario |
 | [registro_evidencias_E01_E12.md](docs/registro_evidencias_E01_E12.md) | Trazabilidad de PRs y evidencias |
+| [README_PRUEBAS_PIPELINE.md](docs/README_PRUEBAS_PIPELINE.md) | Explicación de las pruebas por etapa, su ubicación y la ejecución de VulnMiner |
 | [arquitectura.md](docs/arquitectura.md) · [ERD.md](docs/ERD.md) | Arquitectura y modelo de datos |
 | [matriz_riesgos.md](docs/matriz_riesgos.md) | Activos, amenazas y controles (ISO/IEC 27001 / 27034) |
 | [guia_pruebas_T01_T12.md](docs/guia_pruebas_T01_T12.md) | Guía manual de las pruebas funcionales |

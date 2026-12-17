@@ -38,9 +38,15 @@ def split_dataset(dataset: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd
     return best_split
 
 
-def write_splits(dataset: pd.DataFrame, output_dir: Path) -> dict[str, int]:
+def write_splits(
+    dataset: pd.DataFrame,
+    output_dir: Path,
+    additional_train_rows: pd.DataFrame | None = None,
+) -> dict[str, int]:
     output_dir.mkdir(parents=True, exist_ok=True)
     train, validation, test = split_dataset(dataset)
+    if additional_train_rows is not None:
+        train = pd.concat([train, additional_train_rows], ignore_index=True)
     partitions = {"train": train, "val": validation, "test": test}
     for name, partition in partitions.items():
         partition.to_csv(output_dir / f"{name}.csv", index=False, encoding="utf-8")
@@ -51,7 +57,7 @@ def write_splits(dataset: pd.DataFrame, output_dir: Path) -> dict[str, int]:
 
     quality = {
         "random_seed": RANDOM_SEED,
-        "total_records": len(dataset),
+        "total_records": len(dataset) + (len(additional_train_rows) if additional_train_rows is not None else 0),
         "partitions": {name: len(partition) for name, partition in partitions.items()},
         "shared_groups": 0,
         "shared_content_hashes": 0,
